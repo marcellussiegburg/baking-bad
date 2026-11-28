@@ -1,10 +1,19 @@
 module View where
 
-import Graphics.Gloss (Color, Display (..), Picture (..), black, white)
+import Graphics.Gloss (
+  Color,
+  Display (..),
+  Picture (..),
+  black,
+  greyN,
+  orange,
+  rectangleSolid,
+  white,
+ )
 
 import Data.Map qualified as Map
 
-import Model (Food (..), GameData (..), GameState (..), Language (..), Translatable (..))
+import Model (Food, GameData (..), GameState (..))
 
 -- Graphics
 windowWidth :: Int
@@ -35,28 +44,42 @@ textLine row str =
 textLines :: [String] -> Picture
 textLines strs = Pictures $ zipWith textLine [0 ..] strs
 
+hud :: String -> GameData -> Picture
+hud phase gameData =
+  Pictures
+    $ [ Translate 0 340 $ Color (greyN 0.15) $ rectangleSolid 1280 40
+      , Translate (-625) 331 $ Scale 0.18 0.18 $ Color white $ Text phase
+      , Translate 450 331 $ Scale 0.18 0.18 $ Color white $ Text $ "Funds: " ++ show (funds gameData)
+      ]
+      ++ zipWith placeIcon [0 ..] (Map.toList $ inventory gameData)
+  where
+    placeIcon :: Int -> (Food, Int) -> Picture
+    placeIcon i item = Translate (-200 + 80 * fromIntegral i) 340 $ inventoryIcon item
+
+inventoryIcon :: (Food, Int) -> Picture
+inventoryIcon (_food, count) =
+  Pictures
+    [ Color orange $ rectangleSolid 24 24
+    , Translate 18 (-6) $ Scale 0.12 0.12 $ Color white $ Text $ "x" ++ show count
+    ]
+
 renderer :: GameState -> Picture
 renderer TitleScreen = Blank
-renderer (Bakery d) = gameScreen d
-renderer (Market d) = gameScreen d
-renderer (Selling d) = gameScreen d
+renderer (Bakery gameData) = gameScreen "Baking" gameData
+renderer (Market gameData) = gameScreen "Market" gameData
+renderer (Selling gameData) = gameScreen "Selling" gameData
 
-gameScreen :: GameData -> Picture
-gameScreen d =
+gameScreen :: String -> GameData -> Picture
+gameScreen phase gameData =
   Pictures
-    [ Translate (-630) 335 $ Scale 0.2 0.2 $ Color white $ Text "Bakery:"
-    , Translate (-610) 310 $ textLines bakeryLines
-    , if showDebug d
-        then Translate (-630) debugY $ textLines debugLines
+    [ hud phase gameData
+    , if showDebug gameData
+        then Translate (-630) 300 $ textLines debugLines
         else Blank
     ]
   where
-    bakeryLines = ["Funds: " ++ show (funds d), "Inventory:"] ++ itemLines
-    itemLines = map (\(food, n) -> "  - " ++ foodName food ++ " x" ++ show n) $ Map.toList $ inventory d
-    foodName food = Map.findWithDefault "?" English $ translate $ foodKind food
     debugLines =
       [ "DEBUG (F1)"
-      , "frameCounter: " ++ show (frameCounter d)
-      , "funds: " ++ show (funds d)
+      , "frameCounter: " ++ show (frameCounter gameData)
+      , "funds: " ++ show (funds gameData)
       ]
-    debugY = 310 - 20 * fromIntegral (length bakeryLines + 1)
