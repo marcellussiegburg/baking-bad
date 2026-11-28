@@ -16,6 +16,7 @@ build-type:     Simple
 
 library
   other-modules:
+      Data
       Paths_baking_bad
   hs-source-dirs:
       src
@@ -23,6 +24,7 @@ library
   build-depends:
       ALUT
     , base
+    , containers
     , directory
     , filepath
     , gloss
@@ -39,6 +41,7 @@ executable baking-bad
       ALUT
     , baking-bad
     , base
+    , containers
     , directory
     , filepath
     , gloss
