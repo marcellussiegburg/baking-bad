@@ -38,6 +38,9 @@ sell :: GameData -> Food -> GameData
 sell gameData food =
   gameData
     { inventory =
-        update (\amount -> if amount < 1 then Nothing else Just $ amount - 1) food (inventory gameData)
+        update
+          (\amount -> if amount < 1 then Nothing else Just $ amount - 1)
+          food
+          $ inventory gameData
     , funds = funds gameData + price food.goodsField
     }
