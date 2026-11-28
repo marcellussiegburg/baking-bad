@@ -116,7 +116,7 @@ jobs:
         run: |
           set -ex
           stack --no-terminal --install-ghc test ${ARGS} --coverage --bench \
-            --no-run-benchmarks --haddock --no-haddock-deps
+            --no-run-benchmarks --haddock --no-haddock-deps --ghc-options="-Werror"
           set +ex
         env:
           ARGS: >-
@@ -131,7 +131,7 @@ jobs:
           refreshenv
           stack --no-terminal --install-ghc test `
             ${env:RESOLVER} --coverage --bench --no-run-benchmarks `
-            --haddock --no-haddock-deps
+            --haddock --no-haddock-deps --ghc-options="-Werror"
         env:
           RESOLVER: >-
             --resolver=${{ matrix.plan.resolver }}
