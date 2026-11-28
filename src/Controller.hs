@@ -1,11 +1,33 @@
+{-# LANGUAGE OverloadedLists #-}
+{-# LANGUAGE OverloadedRecordDot #-}
+{-# LANGUAGE RecordWildCards #-}
+
 module Controller (inputHandler, iterator) where
 
-import Graphics.Gloss.Interface.IO.Game (Event)
+import Data.Map (delete, insert, keys, unionWith, update, (!?))
+import Graphics.Gloss.Interface.IO.Game (Event (..), Key (..), KeyState (..), SpecialKey (..))
 
-import Model (GameData (..), GameState (..))
+import Model (Food (..), GameData (..), GameState (..), GoodsField (..), Ingredient)
 
 inputHandler :: Event -> GameState -> GameState
-inputHandler _e as = as
+inputHandler (EventKey (SpecialKey KeyF1) Down _ _) state =
+  modifyGameData (\d -> d {showDebug = not $ showDebug d}) state
+inputHandler (EventKey (Char 's') _ _ _) (Selling state) = Selling $ case keys (inventory state) of
+  (food : _) -> sell state food
+  [] -> state
+-- dummies
+inputHandler (EventKey (Char 'z') _ _ _) (Bakery state) =
+  Bakery $ selectIngredient state undefined undefined
+inputHandler (EventKey (Char 'y') _ _ _) (Bakery state) =
+  Bakery $ addSelectionToDough state
+inputHandler _e state = state
+
+-- | Apply a change to the game data, whichever phase we are in.
+modifyGameData :: (GameData -> GameData) -> GameState -> GameState
+modifyGameData _ TitleScreen = TitleScreen
+modifyGameData f (Bakery d) = Bakery $ f d
+modifyGameData f (Market d) = Market $ f d
+modifyGameData f (Selling d) = Selling $ f d
 
 iterator :: Float -> GameState -> IO GameState
 iterator _deltaTime TitleScreen = pure TitleScreen
@@ -27,3 +49,36 @@ iterator _deltaTime (Selling state) = do
     $ state
       { frameCounter = frameCounter state + 1
       }
+
+sell :: GameData -> Food -> GameData
+sell gameData food =
+  gameData
+    { inventory =
+        update
+          (\amount -> if amount < 1 then Nothing else Just $ amount - 1)
+          food
+          $ inventory gameData
+    , funds = funds gameData + price food.goodsField
+    }
+
+selectIngredient :: GameData -> Ingredient -> Double -> GameData
+selectIngredient state@GameData {..} ingredient amount = case stockedIngredients !? ingredient of
+  Nothing -> state
+  Just howMuch
+    | howMuch < amount ->
+        state
+          { stockedIngredients = insert ingredient (howMuch - amount) stockedIngredients
+          , selectedIngredients = insert ingredient amount selectedIngredients
+          }
+    | otherwise ->
+        state
+          { stockedIngredients = delete ingredient stockedIngredients
+          , selectedIngredients = insert ingredient howMuch selectedIngredients
+          }
+
+addSelectionToDough :: GameData -> GameData
+addSelectionToDough state@GameData {..} =
+  state
+    { doughIngredients = unionWith (+) selectedIngredients doughIngredients
+    , selectedIngredients = []
+    }

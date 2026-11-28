@@ -11,6 +11,7 @@ module Model (
   StatKey (..),
   Ingredient (..),
   Food (..),
+  GoodsField (..),
   Language (..),
   burnedMess,
   cake,
@@ -27,7 +28,7 @@ module Model (
   Translatable (..),
 ) where
 
-import Data.Map (Map)
+import Data.Map (Map, (!?))
 import qualified Data.Map as Map
 
 initialGameState :: GameState
@@ -40,6 +41,7 @@ initialGameState =
       , selectedIngredients = []
       , currentDough = emptyDough
       , frameCounter = 0
+      , showDebug = False
       }
 
 data StatKey
@@ -97,11 +99,12 @@ data GameState
 
 data GameData = GameData
   { funds :: Double
-  , inventory :: [Food]
-  , stockedIngredients :: Map Ingredient Int
-  , selectedIngredients :: [Ingredient]
+  , inventory :: Map Food Int
+  , stockedIngredients :: Map Ingredient Double
+  , selectedIngredients :: Map Ingredient Double
   , currentDough :: Dough
   , frameCounter :: Int
+  , showDebug :: Bool
   }
 
 data Language
