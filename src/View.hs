@@ -6,9 +6,8 @@ import Graphics.Gloss (
   Display (..),
   Picture (..),
   black,
-  dark,
-  green,
   greyN,
+  makeColorI,
   orange,
   rectangleSolid,
   rectangleWire,
@@ -125,10 +124,15 @@ marketRow i ingredient =
 buyButton :: Picture
 buyButton =
   Pictures
-    [ Color (dark green) $ rectangleSolid 120 40
-    , Color white $ rectangleWire 120 40
+    [ Color haskellPurple $ rectangleSolid 120 40
+    , Color nixLightBlue $ rectangleWire 120 40
     , Translate (-19) (-9) $ Scale 0.18 0.18 $ Color white $ Text "Buy"
     ]
+
+-- haskell and nix color theme
+haskellPurple, nixLightBlue :: Color
+haskellPurple = makeColorI 94 80 134 255 -- #5E5086
+nixLightBlue = makeColorI 126 186 228 255 -- #7EBAE4
 
 -- using englishName as a placeholder, can be replaced with language settings once that is
 -- added
