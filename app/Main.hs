@@ -6,7 +6,6 @@ module Main (main) where
 
 import Control.Concurrent
 import Control.Monad (void)
-import Data (Bakery (..), Food (..))
 import Data.IORef
 -- External Files
 
@@ -18,18 +17,21 @@ import System.Directory (doesFileExist)
 import System.FilePath ((</>))
 import System.IO.Unsafe
 
+import Data (Bakery (..), Food (..))
+
 -- State
 data GameState = GameState
-  { debug :: !String,
-    framecounter :: !Int,
-    bakery :: !Bakery,
-    showDebug :: !Bool
+  { debug :: !String
+  , framecounter :: !Int
+  , bakery :: !Bakery
+  , showDebug :: !Bool
   }
 
 -- File Management
 findAsset :: FilePath -> IO (Maybe FilePath)
 findAsset filename = do
-  let paths = map (\dirpath -> dirpath </> filename) ["./assets", "/share/glossy-ball-demo/assets"]
+  let
+    paths = map (\dirpath -> dirpath </> filename) ["./assets", "/share/glossy-ball-demo/assets"]
   exists <- mapM doesFileExist paths
   return $ listToMaybe [path | (path, True) <- zip paths exists]
 
@@ -58,14 +60,14 @@ fps = 60
 initialGameState :: GameState
 initialGameState =
   GameState
-    { debug = "",
-      framecounter = 0,
-      bakery =
+    { debug = ""
+    , framecounter = 0
+    , bakery =
         Bakery
-          { inventory = [Food, Food],
-            funds = 100
-          },
-      showDebug = False
+          { inventory = [Food, Food]
+          , funds = 100
+          }
+    , showDebug = False
     }
 
 textLine :: Int -> String -> Picture
@@ -81,9 +83,9 @@ textLines strs = Pictures $ zipWith textLine [0 ..] strs
 renderer :: GameState -> Picture
 renderer state =
   Pictures
-    [ Translate (-630) 335 $ Scale 0.2 0.2 $ Color white $ Text "Bakery:",
-      Translate (-610) 310 $ textLines bakeryLines,
-      if showDebug state
+    [ Translate (-630) 335 $ Scale 0.2 0.2 $ Color white $ Text "Bakery:"
+    , Translate (-610) 310 $ textLines bakeryLines
+    , if showDebug state
         then Translate (-630) debugY $ textLines debugLines
         else Blank
     ]
@@ -91,10 +93,10 @@ renderer state =
     bakeryLines = ["Funds: " ++ show (funds $ bakery state), "Inventory:"] ++ itemLines
     itemLines = map (\food -> "  - " ++ show food) $ inventory $ bakery state
     debugLines =
-      [ "DEBUG (F1)",
-        "framecounter: " ++ show (framecounter state),
-        "debug: " ++ debug state,
-        "bakery: " ++ show (bakery state)
+      [ "DEBUG (F1)"
+      , "framecounter: " ++ show (framecounter state)
+      , "debug: " ++ debug state
+      , "bakery: " ++ show (bakery state)
       ]
     debugY = 310 - 20 * fromIntegral (length bakeryLines + 1)
 
