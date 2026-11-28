@@ -99,7 +99,7 @@ debugLines phase gameData =
   , "selectedIngredients: " ++ commaList (map ingredientEntry $ selectedIngredients gameData)
   ]
   where
-    -- English name since the game has no language setting yet
+    -- english name since the game has no language setting yet
     name :: Translatable a => a -> String
     name x = Map.findWithDefault "?" English $ translate x
 
