@@ -5,10 +5,8 @@ module Sound (
 
 import Control.Concurrent (forkIO, threadDelay)
 import Data.Functor (void)
-import Data.IORef (IORef, newIORef, readIORef, writeIORef)
 import Sound.ALUT
 import System.FilePath ((</>))
-import System.IO.Unsafe (unsafePerformIO)
 
 import Paths_baking_bad
 
