@@ -16,8 +16,16 @@ build-type:     Simple
 
 library
   exposed-modules:
-      Data
+      Assets
+      Controller
+      Model
+      Sound
+      View
   other-modules:
+      Data.Language
+      Data.Language.English
+      Data.Language.German
+      Data.Language.Swedish
       Paths_baking_bad
   hs-source-dirs:
       src

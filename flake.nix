@@ -25,8 +25,9 @@
             problems.handlers.retrie.broken = "warn";
           };
         };
+        lib = pkgs.lib;
         hPkgs = pkgs.haskell.packages.ghc910;
-        hPkgs-legacy = pkgs.haskell.packages.ghc984;
+        retrie = pkgs.haskell.packages.ghc984.retrie;
         fourmolu = hPkgs.callPackage ./fourmolu.nix {
           Cabal-syntax = hPkgs.Cabal-syntax_3_16_1_0; # fourmolu wants >=3.16 && <3.17
           ghc-lib-parser = hPkgs.ghc-lib-parser_9_14_1_20251220; # wants >=9.14 && <9.15
@@ -36,14 +37,16 @@
           stack-wrapped # Stack, haskell package manager
           hPkgs.ghc # GHC compiler in the desired version (will be available on PATH)
           hPkgs.ghcid # Continuous terminal Haskell compile checker
-          fourmolu # Haskell formatter (0.21.0.0 from source, see ./fourmolu.nix)
+          fourmolu # Haskell formatter
           hPkgs.hlint # Haskell codestyle checker
           hPkgs.hoogle # Lookup Haskell documentation
           hPkgs.haskell-language-server # LSP server for editor
           hPkgs.implicit-hie # auto generate LSP hie.yaml file from cabal
           hPkgs.cabal-install
-          hPkgs-legacy.retrie # Haskell refactoring tool (downgraded)
+          retrie # Haskell refactoring tool (downgraded)
+        ];
 
+        engineDependencies = [
           # External dependencies of gloss
           pkgs.libGL
           pkgs.libGLU
@@ -52,7 +55,6 @@
           # External dependencies of openAL
           pkgs.openal
           pkgs.freealut
-
         ];
 
         # Wrap Stack to work with our Nix integration. We do not want to modify
@@ -76,32 +78,74 @@
         };
       in
       {
-
-        packages.default = hPkgs.developPackage {
-          root = ./.;
-          name = "baking-bad";
+        packages = {
+          inherit fourmolu;
+          default = hPkgs.developPackage {
+            root = ./.;
+            name = "baking-bad";
+          };
         };
 
-        devShells.default = pkgs.mkShell {
-          buildInputs = haskellDevTools;
-
-          # Freeglut is a dynamic runtime dependency of gloss,
-          # so we have to point `LD_LIBRARY_PATH` to it.
-          LD_LIBRARY_PATH = "${pkgs.freeglut}/lib";
-          # Inform stack on where to find `libGL.so` and the concrete OpenGL library.
-          #EXTRA_INCLUDE_DIRS="${pkgs.libGL}/include";
-          #EXTRA_LIB_DIRS="${pkgs.libGL}/lib ${pkgs.libGLU}/lib";
+        checks = {
+          nix-formatting =
+            pkgs.runCommandLocal "check-nix-formatting"
+              {
+                src = ./.;
+              }
+              ''
+                find "$src" -name '*.nix' -print0 \
+                  | xargs -0 ${pkgs.nixfmt}/bin/nixfmt --check
+                touch $out
+              '';
+          haskell-formatting =
+            pkgs.runCommandLocal "check-haskell-formatting"
+              {
+                src = ./.;
+              }
+              ''
+                ${fourmolu}/bin/fourmolu -m check "$src/src" "$src/app"
+                touch $out
+              '';
         };
 
-        apps.default = {
-          type = "app";
-          program = "${self.packages.${system}.default}/bin/baking-bad";
+        apps = {
+          default = {
+            type = "app";
+            program = "${self.packages.${system}.default}/bin/baking-bad";
+            meta = self.packages.${system}.default.meta // {
+              description = "A baking game written entirely in haskell";
+            };
+          };
+          formatters =
+            let
+              formatScript = pkgs.writeShellScript "format-source-files" ''
+                find . -name '*.nix' -print0 \
+                    | xargs -0 ${pkgs.nixfmt}/bin/nixfmt
+                ${fourmolu}/bin/fourmolu -m inplace -c src app
+              '';
+            in
+            {
+              type = "app";
+              program = "${formatScript}";
+              meta = with lib; {
+                description = "formatting checks for the codebase of BakingBad";
+                homepage = "https://llvm-mos.org/";
+                license = licenses.mit;
+                platforms = platforms.linux ++ platforms.darwin;
+              };
+            };
         };
 
-        devShells.nix = pkgs.mkShell {
-          buildInputs = with pkgs; [
-            nixfmt
-          ];
+        devShells = {
+          default = pkgs.mkShell {
+            buildInputs = haskellDevTools ++ engineDependencies;
+            LD_LIBRARY_PATH = "${pkgs.freeglut}/lib";
+          };
+          nix = pkgs.mkShell {
+            buildInputs = with pkgs; [
+              nixfmt
+            ];
+          };
         };
       }
     );
