@@ -13,7 +13,8 @@ inputHandler (EventKey (Char 's') _ _ _) (Selling state) = Selling $ case keys (
   (food : _) -> sell state food
   [] -> state
 -- dummy
-inputHandler (EventKey (Char 'z') _ _ _) (Bakery state) = Bakery $ selectIngredient state undefined undefined
+inputHandler (EventKey (Char 'z') _ _ _) (Bakery state) =
+  Bakery $ selectIngredient state undefined undefined
 inputHandler _ state = state
 
 iterator :: Float -> GameState -> IO GameState
