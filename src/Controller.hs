@@ -15,7 +15,6 @@ inputHandler (EventKey (Char 's') _ _ _) (Selling state) = Selling $ case keys (
 -- dummy
 inputHandler (EventKey (Char 'z') _ _ _) (Bakery state) =
   Bakery $ selectIngredient state undefined undefined
-inputHandler _ state = state
 inputHandler (EventKey (SpecialKey KeyF1) Down _ _) state =
   modifyGameData (\d -> d {showDebug = not $ showDebug d}) state
 inputHandler _e state = state
