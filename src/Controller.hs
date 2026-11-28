@@ -8,7 +8,7 @@ inputHandler :: Event -> GameState -> GameState
 inputHandler _e as = as
 
 iterator :: Float -> GameState -> IO GameState
-iterator _deltaTime TitleScreen = pure $ TitleScreen
+iterator _deltaTime TitleScreen = pure TitleScreen
 iterator _deltaTime (Bakery state) = do
   pure
     $ Bakery
