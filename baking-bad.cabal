@@ -15,6 +15,12 @@ license-file:   LICENSE
 build-type:     Simple
 
 library
+  exposed-modules:
+      Assets
+      Controller
+      Model
+      Sound
+      View
   other-modules:
       Data
       Paths_baking_bad

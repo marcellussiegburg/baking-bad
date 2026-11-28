@@ -31,4 +31,9 @@ executables:
       - baking-bad
 library:
   source-dirs: src
-  exposed-modules: []
+  exposed-modules:
+    - Assets
+    - Controller
+    - Model
+    - Sound
+    - View
