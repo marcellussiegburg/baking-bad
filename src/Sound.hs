@@ -25,7 +25,7 @@ initialiseSounds :: IO (SoundAsset -> IO ())
 initialiseSounds = do
   dataDir <- getDataDir
   let
-    bufferFrom p = createBuffer (File $ dataDir </> "assets" </> p)
+    bufferFrom p = createBuffer (File $ dataDir </> "assets" </> "sfx" </> p)
   bounce <- bufferFrom "bounce.wav"
   pure . playSound $ \case
     Bounce -> bounce
