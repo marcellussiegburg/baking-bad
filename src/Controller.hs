@@ -1,9 +1,10 @@
+{-# LANGUAGE OverloadedLists #-}
 {-# LANGUAGE OverloadedRecordDot #-}
 {-# LANGUAGE RecordWildCards #-}
 
 module Controller (inputHandler, iterator) where
 
-import Data.Map (delete, insert, keys, update, (!?))
+import Data.Map (delete, insert, keys, unionWith, update, (!?))
 import Graphics.Gloss.Interface.IO.Game (Event (..), Key (..), KeyState (..), SpecialKey (..))
 
 import Model (Food (..), GameData (..), GameState (..), GoodsField (..), Ingredient)
@@ -14,9 +15,11 @@ inputHandler (EventKey (SpecialKey KeyF1) Down _ _) state =
 inputHandler (EventKey (Char 's') _ _ _) (Selling state) = Selling $ case keys (inventory state) of
   (food : _) -> sell state food
   [] -> state
--- dummy
+-- dummies
 inputHandler (EventKey (Char 'z') _ _ _) (Bakery state) =
   Bakery $ selectIngredient state undefined undefined
+inputHandler (EventKey (Char 'y') _ _ _) (Bakery state) =
+  Bakery $ addSelectionToDough state
 inputHandler _e state = state
 
 -- | Apply a change to the game data, whichever phase we are in.
@@ -72,3 +75,10 @@ selectIngredient state@GameData {..} ingredient amount = case stockedIngredients
           { stockedIngredients = delete ingredient stockedIngredients
           , selectedIngredients = insert ingredient howMuch selectedIngredients
           }
+
+addSelectionToDough :: GameData -> GameData
+addSelectionToDough state@GameData {..} =
+  state
+    { doughIngredients = unionWith (+) selectedIngredients doughIngredients
+    , selectedIngredients = []
+    }
