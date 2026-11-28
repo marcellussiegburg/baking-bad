@@ -22,7 +22,6 @@ library
       Sound
       View
   other-modules:
-      Data
       Paths_baking_bad
   hs-source-dirs:
       src
