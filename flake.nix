@@ -10,8 +10,14 @@
     flake-utils.url = "github:numtide/flake-utils";
   };
 
-  outputs = { self, nixpkgs, flake-utils }:
-    flake-utils.lib.eachDefaultSystem (system:
+  outputs =
+    {
+      self,
+      nixpkgs,
+      flake-utils,
+    }:
+    flake-utils.lib.eachDefaultSystem (
+      system:
       let
         pkgs = import nixpkgs {
           inherit system;
@@ -20,19 +26,23 @@
           };
         };
         hPkgs = pkgs.haskell.packages.ghc910;
-        retrie = pkgs.haskell.packages.ghc984.retrie;
+        hPkgs-legacy = pkgs.haskell.packages.ghc984;
+        fourmolu = hPkgs.callPackage ./fourmolu.nix {
+          Cabal-syntax = hPkgs.Cabal-syntax_3_16_1_0; # fourmolu wants >=3.16 && <3.17
+          ghc-lib-parser = hPkgs.ghc-lib-parser_9_14_1_20251220; # wants >=9.14 && <9.15
+        };
 
         haskellDevTools = [
           stack-wrapped # Stack, haskell package manager
           hPkgs.ghc # GHC compiler in the desired version (will be available on PATH)
           hPkgs.ghcid # Continuous terminal Haskell compile checker
-          hPkgs.fourmolu # Haskell formatter
+          fourmolu # Haskell formatter (0.21.0.0 from source, see ./fourmolu.nix)
           hPkgs.hlint # Haskell codestyle checker
           hPkgs.hoogle # Lookup Haskell documentation
           hPkgs.haskell-language-server # LSP server for editor
           hPkgs.implicit-hie # auto generate LSP hie.yaml file from cabal
           hPkgs.cabal-install
-          retrie # Haskell refactoring tool (downgraded)
+          hPkgs-legacy.retrie # Haskell refactoring tool (downgraded)
 
           # External dependencies of gloss
           pkgs.libGL
@@ -64,11 +74,12 @@
               "
           '';
         };
-      in {
+      in
+      {
 
         packages.default = hPkgs.developPackage {
-            root = ./.;
-            name = "baking-bad";
+          root = ./.;
+          name = "baking-bad";
         };
 
         devShells.default = pkgs.mkShell {
@@ -87,10 +98,11 @@
           program = "${self.packages.${system}.default}/bin/baking-bad";
         };
 
-        devShells.nix = pkgs.mkShell  {
+        devShells.nix = pkgs.mkShell {
           buildInputs = with pkgs; [
             nixfmt
           ];
         };
-      });
+      }
+    );
 }
