@@ -37,3 +37,6 @@ library:
     - Model
     - Sound
     - View
+data-file:
+    - assets/*.wav
+    - assets/*.bmp

@@ -1,8 +1,9 @@
 module Assets (SoundAsset (..), playSound) where
 
-import Data.Maybe (listToMaybe)
 import System.Directory (doesFileExist)
 import System.FilePath ((</>))
+
+import Paths_baking_bad
 
 import Sound (playSoundFile)
 
@@ -14,10 +15,12 @@ assetFile = \case
 
 findAsset :: FilePath -> IO (Maybe FilePath)
 findAsset filename = do
-  exists <- mapM doesFileExist paths
-  return $ listToMaybe [path | (path, True) <- zip paths exists]
-  where
-    paths = map (</> filename) ["./assets", "/share/glossy-ball-demo/assets"]
+  dataDir <- getDataDir
+  let path = dataDir </> "assets" </> filename
+  exists <- doesFileExist path
+  return $ case exists of
+    True -> Just path
+    False -> Nothing
 
 playSound :: SoundAsset -> IO ()
 playSound asset = do
