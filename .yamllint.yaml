@@ -13,5 +13,4 @@ rules:
     max: 85
   truthy:
     check-keys: false
-skip_list:
-  - yaml[document-start]
+  document-start: disable
