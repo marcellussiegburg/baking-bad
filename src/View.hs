@@ -1,3 +1,4 @@
+{-# Language OverloadedRecordDot #-}
 module View where
 
 import Data.List (intercalate)
@@ -100,7 +101,7 @@ debugLines phase gameData =
       ++ commaList (map stockEntry $ Map.toList $ stockedIngredients gameData)
   , "selectedIngredients: "
       ++ commaList (map ingredientEntry $ Map.toList $ selectedIngredients gameData)
-  , "doughIngredients: " ++ commaList (map ingredientEntry $ Map.toList $ doughIngredients gameData)
+  , "currentDough: " ++ "some dough" -- fix this to actually display the dough!
   ]
   where
     -- english name since the game has no language setting yet
@@ -115,9 +116,9 @@ debugLines phase gameData =
 
     statsText ingredient =
       "{"
-        ++ intercalate ", " (map statEntry $ Map.toList $ stats ingredient)
+        ++ intercalate ", " (map statEntry $ Map.toList ingredient.stats)
         ++ "}"
-    statEntry (key, value) = key ++ ": " ++ show value
+    statEntry (key, value) = show key ++ ": " ++ show value
 
     commaList [] = "(none)"
     commaList entries = intercalate ", " entries
