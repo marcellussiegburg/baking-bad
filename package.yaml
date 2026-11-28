@@ -31,4 +31,4 @@ executables:
       - baking-bad
 library:
   source-dirs: src
-  exposed-modules: []
+  exposed-modules: [ Data ]

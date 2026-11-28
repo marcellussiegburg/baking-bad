@@ -15,8 +15,9 @@ license-file:   LICENSE
 build-type:     Simple
 
 library
-  other-modules:
+  exposed-modules:
       Data
+  other-modules:
       Paths_baking_bad
   hs-source-dirs:
       src
