@@ -57,10 +57,12 @@ hud phase gameData =
   Pictures
     $ [ Translate 0 340 $ Color (greyN 0.15) $ rectangleSolid 1280 40
       , Translate (-625) 331 $ Scale 0.18 0.18 $ Color white $ Text phase
-      , Translate 450 331 $ Scale 0.18 0.18 $ Color white $ Text $ "Funds: " ++ show (funds gameData)
+      , Translate 450 331 $ Scale 0.18 0.18 $ Color white $ Text fundsText
       ]
       ++ zipWith placeIcon [0 ..] (Map.toList $ inventory gameData)
   where
+    fundsText = "Funds: " ++ show (funds gameData)
+
     placeIcon :: Int -> (Food, Int) -> Picture
     placeIcon i item = Translate (-200 + 80 * fromIntegral i) 340 $ inventoryIcon item
 
@@ -110,8 +112,9 @@ debugLines phase gameData =
 
     statsText ingredient =
       "{"
-        ++ intercalate ", " [key ++ ": " ++ show value | (key, value) <- Map.toList $ stats ingredient]
+        ++ intercalate ", " (map statEntry $ Map.toList $ stats ingredient)
         ++ "}"
+    statEntry (key, value) = key ++ ": " ++ show value
 
     commaList [] = "(none)"
     commaList entries = intercalate ", " entries
