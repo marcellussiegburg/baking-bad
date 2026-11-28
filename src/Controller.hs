@@ -3,7 +3,7 @@
 
 module Controller (inputHandler, iterator) where
 
-import Data.Map ((!?), delete, insert, keys, update)
+import Data.Map (delete, insert, keys, update, (!?))
 import Graphics.Gloss.Interface.IO.Game (Event (..), Key (..))
 
 import Model (Food (..), GameData (..), GameState (..), GoodsField (..), Ingredient)
@@ -49,14 +49,16 @@ sell gameData food =
     }
 
 selectIngredient :: GameData -> Ingredient -> Double -> GameData
-selectIngredient state@GameData{..} ingredient amount = case stockedIngredients !? ingredient of
+selectIngredient state@GameData {..} ingredient amount = case stockedIngredients !? ingredient of
   Nothing -> state
   Just howMuch
-    | howMuch < amount -> state
-      { stockedIngredients = insert ingredient (howMuch-amount) stockedIngredients
-      , selectedIngredients = insert ingredient amount selectedIngredients
-      }
-    | otherwise -> state
-      { stockedIngredients = delete ingredient stockedIngredients
-      , selectedIngredients = insert ingredient howMuch selectedIngredients
-      }
+    | howMuch < amount ->
+        state
+          { stockedIngredients = insert ingredient (howMuch - amount) stockedIngredients
+          , selectedIngredients = insert ingredient amount selectedIngredients
+          }
+    | otherwise ->
+        state
+          { stockedIngredients = delete ingredient stockedIngredients
+          , selectedIngredients = insert ingredient howMuch selectedIngredients
+          }
