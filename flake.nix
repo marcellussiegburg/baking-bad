@@ -7,6 +7,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
@@ -14,6 +15,7 @@
     {
       self,
       nixpkgs,
+      nixpkgs-unstable,
       flake-utils,
     }:
     flake-utils.lib.eachDefaultSystem (
@@ -25,6 +27,7 @@
             problems.handlers.retrie.broken = "warn";
           };
         };
+        pkgs-unstable = nixpkgs-unstable.legacyPackages.${system};
         lib = pkgs.lib;
         hPkgs = pkgs.haskell.packages.ghc910;
         retrie = pkgs.haskell.packages.ghc984.retrie;
@@ -178,6 +181,22 @@
               imv
             ];
           };
+          pi = pkgs.mkShell {
+            packages = with pkgs-unstable; [
+              pi-coding-agent
+              nodejs
+              fsv
+            ];
+            shellHook = ''
+              pi install npm:pi-strata
+              pi install npm:pi-local-token-costs
+              pi install npm:pi-web-access
+              pi install npm:pi-better-edit
+              pi install npm:pi-token-speed
+              pi install npm:@observal/pi-insights
+            '';
+          };
+
         };
       }
     );
