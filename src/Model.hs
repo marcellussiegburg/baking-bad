@@ -81,14 +81,12 @@ data FoodKind
   | Charred
   deriving (Eq, Ord)
 
-
 flour :: Ingredient
 flour =
   Ingredient
     { goodsField =
         GoodsField
           { asset = undefined
-
           , price = 1
           }
     , ingredientKind = Flour
@@ -101,7 +99,6 @@ milk =
     { goodsField =
         GoodsField
           { asset = undefined
-
           , price = 2
           }
     , ingredientKind = Milk
@@ -141,17 +138,18 @@ dynamicResult _ _ = burnedMess
 class Translatable a where
   translate :: a -> Map Language String
 
-
 instance Translatable IngredientKind where
-  translate Flour = [ (German, "Mehl"), (English, "Flour"), (Swedish, "Mjöl")]
-  translate Milk =  [ (German, "Milch"), (English, "Milk"), (Swedish, "Mjölk")]
+  translate Flour = [(German, "Mehl"), (English, "Flour"), (Swedish, "Mjöl")]
+  translate Milk = [(German, "Milch"), (English, "Milk"), (Swedish, "Mjölk")]
 
 instance Translatable FoodKind where
-  translate Charred = [ (German, "verbrannt")
-              , (English, "charred")
-              , (Swedish, "svartbränd")
-              ]
-  translate Cake = [ (German, "Kuchen")
-              , (English, "Cake")
-              , (Swedish, "Tårta")
-              ]
+  translate Charred =
+    [ (German, "verbrannt")
+    , (English, "charred")
+    , (Swedish, "svartbränd")
+    ]
+  translate Cake =
+    [ (German, "Kuchen")
+    , (English, "Cake")
+    , (Swedish, "Tårta")
+    ]
