@@ -16,6 +16,9 @@ module Model (
   flour,
   milk,
   dynamicResult,
+
+  -- * Translation (move/delete)
+  Translatable (..),
 ) where
 
 import Data.Map (Map, (!?))
