@@ -1,15 +1,16 @@
 module Sound (
   initialiseSounds,
-  SoundAsset (..)) where
+  SoundAsset (..),
+) where
 
 import Control.Concurrent (forkIO, threadDelay)
 import Data.Functor (void)
 import Data.IORef (IORef, newIORef, readIORef, writeIORef)
-import System.FilePath ((</>))
-import Paths_baking_bad
 import Sound.ALUT
+import System.FilePath ((</>))
 import System.IO.Unsafe (unsafePerformIO)
 
+import Paths_baking_bad
 
 data SoundAsset = Bounce
 
@@ -25,14 +26,16 @@ waitUntilSoundPlaybackFinished source = do
 initialiseSounds :: IO (SoundAsset -> IO ())
 initialiseSounds = do
   dataDir <- getDataDir
-  let bufferFrom p = createBuffer (File $ dataDir </> "assets" </> p)
+  let
+    bufferFrom p = createBuffer (File $ dataDir </> "assets" </> p)
   bounce <- bufferFrom "bounce.wav"
   pure . playSound $ \case
     Bounce -> bounce
 
 playSound :: (SoundAsset -> Buffer) -> SoundAsset -> IO ()
 playSound toBuffer sound = do
-  let buf = toBuffer sound
+  let
+    buf = toBuffer sound
   source <- genObjectName
   buffer source $= Just buf
   Sound.ALUT.play [source]

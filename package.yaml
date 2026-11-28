@@ -32,7 +32,6 @@ executables:
 library:
   source-dirs: src
   exposed-modules:
-    - Assets
     - Controller
     - Model
     - Sound

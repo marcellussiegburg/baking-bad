@@ -5,7 +5,7 @@ import Sound.ALUT (runALUT, withProgNameAndArgs)
 
 import Controller (inputHandler, iterator)
 import Model (initialGameState)
-import Sound (initialiseSounds, SoundAsset (..))
+import Sound (SoundAsset (..), initialiseSounds)
 import View (background, renderer, window)
 
 fps :: Int
