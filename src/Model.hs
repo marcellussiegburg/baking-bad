@@ -33,19 +33,20 @@ initialGameState =
 
 data Ingredient = Ingredient
   { goodsField :: GoodsField
+  , ingredientKind :: IngredientKind
   , -- Better: concrete enum type instead of String once we know what we want?
     stats :: Map String Double
   }
   deriving (Eq, Ord)
 
-newtype Food = Food
+data Food = Food
   { goodsField :: GoodsField
+  , foodKind :: FoodKind
   }
   deriving (Eq, Ord)
 
 data GoodsField = GoodsField
   { asset :: FilePath
-  , displayName :: Map Language String
   , price :: Double
   }
   deriving (Eq, Ord)
@@ -70,19 +71,27 @@ data Language
   | Swedish
   deriving (Eq, Ord)
 
+data IngredientKind
+  = Flour
+  | Milk
+  deriving (Eq, Ord)
+
+data FoodKind
+  = Cake
+  | Charred
+  deriving (Eq, Ord)
+
+
 flour :: Ingredient
 flour =
   Ingredient
     { goodsField =
         GoodsField
           { asset = undefined
-          , displayName =
-              [ (German, "Mehl")
-              , (English, "Flour")
-              , (Swedish, "Mjöl")
-              ]
+
           , price = 1
           }
+    , ingredientKind = Flour
     , stats = [("Multiplier", 1.25)]
     }
 
@@ -92,13 +101,10 @@ milk =
     { goodsField =
         GoodsField
           { asset = undefined
-          , displayName =
-              [ (German, "Milch")
-              , (English, "Milk")
-              , (Swedish, "Mjölk")
-              ]
+
           , price = 2
           }
+    , ingredientKind = Milk
     , stats = [("Multiplier", 3)]
     }
 
@@ -108,13 +114,9 @@ cake =
     { goodsField =
         GoodsField
           { asset = undefined
-          , displayName =
-              [ (German, "Kuchen")
-              , (English, "Cake")
-              , (Swedish, "Tårta")
-              ]
           , price = 10
           }
+    , foodKind = Cake
     }
 
 burnedMess :: Food
@@ -123,19 +125,33 @@ burnedMess =
     { goodsField =
         GoodsField
           { asset = undefined
-          , displayName =
-              [ (German, "verbrannt")
-              , (English, "charred")
-              , (Swedish, "svartbränd")
-              ]
           , price = 0
           }
+    , foodKind = Charred
     }
 
 dynamicResult :: GameState -> [Ingredient] -> Food
 dynamicResult _ [x, y]
-  | x == milk && y == flour = cake
+  | ingredientKind x == Flour && ingredientKind y == Milk = cake
   | otherwise = case stats x !? "Multiplier" of
       Nothing -> burnedMess
       Just _ -> cake
 dynamicResult _ _ = burnedMess
+
+class Translatable a where
+  translate :: a -> Map Language String
+
+
+instance Translatable IngredientKind where
+  translate Flour = [ (German, "Mehl"), (English, "Flour"), (Swedish, "Mjöl")]
+  translate Milk =  [ (German, "Milch"), (English, "Milk"), (Swedish, "Mjölk")]
+
+instance Translatable FoodKind where
+  translate Charred = [ (German, "verbrannt")
+              , (English, "charred")
+              , (Swedish, "svartbränd")
+              ]
+  translate Cake = [ (German, "Kuchen")
+              , (English, "Cake")
+              , (Swedish, "Tårta")
+              ]
