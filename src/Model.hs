@@ -28,7 +28,7 @@ module Model (
   Translatable (..),
 ) where
 
-import Data.Map (Map, (!?))
+import Data.Map (Map)
 import qualified Data.Map as Map
 
 initialGameState :: GameState
