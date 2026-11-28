@@ -46,6 +46,11 @@
           retrie # Haskell refactoring tool (downgraded)
         ];
 
+        ciDevTools = with pkgs; [
+          nixfmt
+          zizmor
+        ];
+
         engineDependencies = [
           # External dependencies of gloss
           pkgs.libGL
@@ -163,10 +168,8 @@
             buildInputs = haskellDevTools ++ engineDependencies;
             LD_LIBRARY_PATH = "${pkgs.freeglut}/lib";
           };
-          nix = pkgs.mkShell {
-            buildInputs = with pkgs; [
-              nixfmt
-            ];
+          ci = pkgs.mkShell {
+            buildInputs = ciDevTools;
           };
           sprites = pkgs.mkShell {
             buildInputs = with pkgs; [
