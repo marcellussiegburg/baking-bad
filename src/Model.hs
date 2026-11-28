@@ -10,6 +10,7 @@ module Model (
   -- * Specific Game Data
   Ingredient (..),
   Food (..),
+  GoodsField (..),
   Language (..),
   burnedMess,
   cake,
@@ -34,7 +35,9 @@ initialGameState playSound =
       , playSound = playSound
       , stockedIngredients = []
       , selectedIngredients = []
+      , doughIngredients = []
       , frameCounter = 0
+      , showDebug = False
       }
 
 data Ingredient = Ingredient
@@ -67,9 +70,11 @@ data GameData = GameData
   { funds :: Double
   , inventory :: Map Food Int
   , playSound :: SoundAsset -> IO ()
-  , stockedIngredients :: Map Ingredient Int
-  , selectedIngredients :: [Ingredient]
+  , stockedIngredients :: Map Ingredient Double
+  , selectedIngredients :: Map Ingredient Double
+  , doughIngredients :: Map Ingredient Double
   , frameCounter :: Int
+  , showDebug :: Bool
   }
 
 data Language
