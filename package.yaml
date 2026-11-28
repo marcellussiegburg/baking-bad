@@ -10,6 +10,9 @@ category: Game
 version: 0.0.0.1
 extra-source-files: []
 build-tools: []
+data-files:
+  - sfx/*.wav
+  - gfx/bitmap/*.bmp
 ghc-options:
   - -Wall
   - -Wincomplete-uni-patterns

@@ -1,27 +1,26 @@
 module Assets (SoundAsset (..), playSound) where
 
-import Data.Maybe (listToMaybe)
 import System.Directory (doesFileExist)
 import System.FilePath ((</>))
 
+import Paths_baking_bad (getDataFileName)
 import Sound (playSoundFile)
 
 data SoundAsset = Bounce
+
+findAsset :: FilePath -> IO (Maybe FilePath)
+findAsset rel = do
+  path <- getDataFileName rel
+  exists <- doesFileExist path
+  return $ if exists then Just path else Nothing
 
 assetFile :: SoundAsset -> FilePath
 assetFile = \case
   Bounce -> "bounce.wav"
 
-findAsset :: FilePath -> IO (Maybe FilePath)
-findAsset filename = do
-  exists <- mapM doesFileExist paths
-  return $ listToMaybe [path | (path, True) <- zip paths exists]
-  where
-    paths = map (</> filename) ["./assets", "/share/glossy-ball-demo/assets"]
-
 playSound :: SoundAsset -> IO ()
 playSound asset = do
-  maybePath <- findAsset file
+  maybePath <- findAsset ("sfx" </> file)
   case maybePath of
     Just path -> playSoundFile path
     Nothing -> putStrLn $ "Could not play sound " <> file
