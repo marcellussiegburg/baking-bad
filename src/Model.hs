@@ -77,7 +77,6 @@ data Language
 data IngredientKind
   = Flour
   | Milk
-  | Dough
   deriving (Eq, Ord)
 
 data FoodKind
@@ -95,18 +94,6 @@ flour =
           }
     , ingredientKind = Flour
     , stats = [("Multiplier", 1.25)]
-    }
-
-dough :: Ingredient
-dough =
-  Ingredient
-    { goodsField =
-        GoodsField
-          { asset = undefined
-          , price = 1
-          }
-    , ingredientKind = Dough
-    , stats = [("Natural", 1.00)]
     }
 
 milk :: Ingredient
@@ -157,7 +144,6 @@ class Translatable a where
 instance Translatable IngredientKind where
   translate Flour = [(German, "Mehl"), (English, "Flour"), (Swedish, "Mjöl")]
   translate Milk = [(German, "Milch"), (English, "Milk"), (Swedish, "Mjölk")]
-  translate Dough = [(German, "Teig"), (English, "Dough"), (Swedish, "Dough in swedish")]
 
 instance Translatable FoodKind where
   translate Charred =
