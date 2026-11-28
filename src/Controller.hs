@@ -1,10 +1,16 @@
+{-# LANGUAGE OverloadedRecordDot #-}
+
 module Controller (inputHandler, iterator) where
 
+import Data.Map (keys, update)
 import Graphics.Gloss.Interface.IO.Game (Event (..), Key (..), KeyState (..), SpecialKey (..))
 
-import Model (GameData (..), GameState (..))
+import Model (Food (..), GameData (..), GameState (..), GoodsField (..))
 
 inputHandler :: Event -> GameState -> GameState
+inputHandler (EventKey (Char 's') _ _ _) (Selling state) = Selling $ case keys (inventory state) of
+  (food : _) -> sell state food
+  [] -> state
 inputHandler (EventKey (SpecialKey KeyF1) Down _ _) state =
   modifyGameData (\d -> d {showDebug = not $ showDebug d}) state
 inputHandler _e state = state
@@ -36,3 +42,14 @@ iterator _deltaTime (Selling state) = do
     $ state
       { frameCounter = frameCounter state + 1
       }
+
+sell :: GameData -> Food -> GameData
+sell gameData food =
+  gameData
+    { inventory =
+        update
+          (\amount -> if amount < 1 then Nothing else Just $ amount - 1)
+          food
+          $ inventory gameData
+    , funds = funds gameData + price food.goodsField
+    }

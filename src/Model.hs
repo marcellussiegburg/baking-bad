@@ -10,6 +10,7 @@ module Model (
   -- * Specific Game Data
   Ingredient (..),
   Food (..),
+  GoodsField (..),
   Language (..),
   burnedMess,
   cake,
