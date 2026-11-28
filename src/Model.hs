@@ -8,6 +8,7 @@ module Model (
   initialGameState,
 
   -- * Specific Game Data
+  StatKey (..),
   Ingredient (..),
   Food (..),
   Language (..),
@@ -15,13 +16,19 @@ module Model (
   cake,
   flour,
   milk,
-  dynamicResult,
+
+  Dough (..),
+  emptyDough,
+  addIngredient,
+  bake,
+  useWhisk,
 
   -- * Translation (move/delete)
   Translatable (..),
 ) where
 
-import Data.Map (Map, (!?))
+import Data.Map (Map)
+import qualified Data.Map as Map
 
 initialGameState :: GameState
 initialGameState =
@@ -31,20 +38,48 @@ initialGameState =
       , inventory = []
       , stockedIngredients = []
       , selectedIngredients = []
+      , currentDough = emptyDough
       , frameCounter = 0
       }
+
+data StatKey
+  = Weight
+  | Sweetness
+  | FatContent
+  | GlutenStrength
+  | Aeration
+  deriving (Eq, Ord, Show)
 
 data Ingredient = Ingredient
   { goodsField :: GoodsField
   , ingredientKind :: IngredientKind
-  , -- Better: concrete enum type instead of String once we know what we want?
-    stats :: Map String Double
+  , stats :: Map StatKey Double
   }
   deriving (Eq, Ord)
+
+data Dough = Dough
+  { doughIngredients :: Map Ingredient Double
+  , doughStats :: Map StatKey Double
+  }
+
+emptyDough :: Dough
+emptyDough = Dough Map.empty Map.empty
+
+addIngredient :: Ingredient -> Double -> Dough -> Dough
+addIngredient _ _ dough = dough -- ToDo: adding Ingredients should actually change the Dough
+
+useWhisk :: Double -> Dough -> Dough
+useWhisk _ dough = dough -- ToDo: actually write Tool Function which adds stats under conditions
+
+bake :: Dough -> Food
+bake dough = (classify (doughStats dough))
+  where
+    classify _ = cake -- todo: actually classify things
 
 data Food = Food
   { goodsField :: GoodsField
   , foodKind :: FoodKind
+  , stats :: Map StatKey Double
   }
   deriving (Eq, Ord)
 
@@ -62,9 +97,10 @@ data GameState
 
 data GameData = GameData
   { funds :: Double
-  , inventory :: Map Food Int
+  , inventory :: [Food]
   , stockedIngredients :: Map Ingredient Int
   , selectedIngredients :: [Ingredient]
+  , currentDough :: Dough
   , frameCounter :: Int
   }
 
@@ -93,7 +129,7 @@ flour =
           , price = 1
           }
     , ingredientKind = Flour
-    , stats = [("Multiplier", 1.25)]
+    , stats = [(Weight, 1), (GlutenStrength, 0)]
     }
 
 milk :: Ingredient
@@ -105,7 +141,7 @@ milk =
           , price = 2
           }
     , ingredientKind = Milk
-    , stats = [("Multiplier", 3)]
+    , stats = [(Weight, 1)]
     }
 
 cake :: Food
@@ -117,6 +153,7 @@ cake =
           , price = 10
           }
     , foodKind = Cake
+    , stats = []
     }
 
 burnedMess :: Food
@@ -128,15 +165,8 @@ burnedMess =
           , price = 0
           }
     , foodKind = Charred
+    , stats = []
     }
-
-dynamicResult :: GameState -> [Ingredient] -> Food
-dynamicResult _ [x, y]
-  | ingredientKind x == Flour && ingredientKind y == Milk = cake
-  | otherwise = case stats x !? "Multiplier" of
-      Nothing -> burnedMess
-      Just _ -> cake
-dynamicResult _ _ = burnedMess
 
 class Translatable a where
   translate :: a -> Map Language String
