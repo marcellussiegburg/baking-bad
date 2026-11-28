@@ -1,5 +1,6 @@
 module View where
 
+import Data.List (intercalate)
 import Graphics.Gloss (
   Color,
   Display (..),
@@ -13,7 +14,14 @@ import Graphics.Gloss (
 
 import Data.Map qualified as Map
 
-import Model (Food, GameData (..), GameState (..))
+import Model (
+  Food (..),
+  GameData (..),
+  GameState (..),
+  Ingredient (..),
+  Language (..),
+  Translatable (..),
+ )
 
 -- Graphics
 windowWidth :: Int
@@ -74,12 +82,36 @@ gameScreen phase gameData =
   Pictures
     [ hud phase gameData
     , if showDebug gameData
-        then Translate (-630) 300 $ textLines debugLines
+        then Translate (-630) 300 $ textLines $ debugLines phase gameData
         else Blank
     ]
+
+-- Everything in the game data, one line per field.
+debugLines :: String -> GameData -> [String]
+debugLines phase gameData =
+  [ "DEBUG (F1)"
+  , "phase: " ++ phase
+  , "frameCounter: " ++ show (frameCounter gameData)
+  , "funds: " ++ show (funds gameData)
+  , "inventory: " ++ commaList (map foodEntry $ Map.toList $ inventory gameData)
+  , "stockedIngredients: "
+      ++ commaList (map stockEntry $ Map.toList $ stockedIngredients gameData)
+  , "selectedIngredients: " ++ commaList (map ingredientEntry $ selectedIngredients gameData)
+  ]
   where
-    debugLines =
-      [ "DEBUG (F1)"
-      , "frameCounter: " ++ show (frameCounter gameData)
-      , "funds: " ++ show (funds gameData)
-      ]
+    -- English name since the game has no language setting yet
+    name :: Translatable a => a -> String
+    name x = Map.findWithDefault "?" English $ translate x
+
+    foodEntry (food, count) = name (foodKind food) ++ " x" ++ show count
+    stockEntry (ingredient, count) =
+      name (ingredientKind ingredient) ++ " x" ++ show count ++ " " ++ statsText ingredient
+    ingredientEntry ingredient = name (ingredientKind ingredient) ++ " " ++ statsText ingredient
+
+    statsText ingredient =
+      "{"
+        ++ intercalate ", " [key ++ ": " ++ show value | (key, value) <- Map.toList $ stats ingredient]
+        ++ "}"
+
+    commaList [] = "(none)"
+    commaList entries = intercalate ", " entries
