@@ -112,7 +112,9 @@
           default = {
             type = "app";
             program = "${self.packages.${system}.default}/bin/baking-bad";
-            meta = self.packages.${system}.default.meta;
+            meta = self.packages.${system}.default.meta // {
+              description = "A baking game written entirely in haskell";
+            };
           };
           formatters =
             let
@@ -125,6 +127,12 @@
             {
               type = "app";
               program = "${formatScript}";
+              meta = with lib; {
+                description = "formatting checks for the codebase of BakingBad";
+                homepage = "https://llvm-mos.org/";
+                license = licenses.mit;
+                platforms = platforms.linux ++ platforms.darwin;
+              };
             };
         };
 
