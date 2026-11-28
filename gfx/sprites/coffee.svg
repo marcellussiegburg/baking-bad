@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="512"
+   height="512"
+   viewBox="0 0 512 512"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.2 (ebf0e940d0, 2025-05-08)"
+   sodipodi:docname="coffee.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="px"
+     inkscape:zoom="1.0041966"
+     inkscape:cx="30.870448"
+     inkscape:cy="285.8006"
+     inkscape:window-width="1920"
+     inkscape:window-height="1011"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="fill:#005c00;fill-opacity:1;stroke:none;stroke-width:4.74707;stroke-linecap:square"
+       id="rect6"
+       width="279.96829"
+       height="379.27219"
+       x="112.5505"
+       y="132.72783" />
+    <rect
+       style="fill:#d40000;fill-opacity:1;stroke:none;stroke-width:4;stroke-linecap:square"
+       id="rect7"
+       width="199.39676"
+       height="105.97311"
+       x="152.83627"
+       y="246.72783" />
+    <ellipse
+       style="fill:#552200;fill-opacity:1;stroke:none;stroke-width:5.29128;stroke-linecap:square"
+       id="path7"
+       cx="100.27557"
+       cy="379.60916"
+       rx="74.603775"
+       ry="30.47506"
+       transform="matrix(0.90348562,-0.42861839,0.42569404,0.90486716,0,0)" />
+    <path
+       id="path8"
+       style="fill:#451b00;stroke-width:4;stroke-linecap:square;fill-opacity:1"
+       transform="rotate(-25.053974)"
+       d="m 175.80824,378.61319 c 0,17.66016 -38.67215,7.83363 -75.898038,7.83362 -37.225889,0 -73.307101,10.67533 -73.3071,-6.98483 -1e-6,-17.66016 38.496335,-6.3184 75.722228,-6.3184 37.22589,0 73.48291,-12.19055 73.48291,5.46961 z"
+       sodipodi:nodetypes="sssss" />
+  </g>
+</svg>

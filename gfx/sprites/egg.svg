@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="512"
+   height="512"
+   viewBox="0 0 512 512"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.2 (ebf0e940d0, 2025-05-08)"
+   sodipodi:docname="egg.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="px"
+     inkscape:zoom="1.1657715"
+     inkscape:cx="177.56482"
+     inkscape:cy="229.89068"
+     inkscape:window-width="1920"
+     inkscape:window-height="1011"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="fill:#999999;stroke-width:2.53139;stroke-linecap:square"
+       id="rect1"
+       width="441.13599"
+       height="171.31494"
+       x="34.560001"
+       y="320.20508"
+       rx="29.57461" />
+    <rect
+       style="fill:#666666;stroke-width:2.53139;stroke-linecap:square"
+       id="rect1-3"
+       width="441.13599"
+       height="171.31494"
+       x="34.559998"
+       y="148.89014"
+       rx="29.57461" />
+    <ellipse
+       style="fill:#c87137;stroke-width:2.67327;stroke-linecap:square"
+       id="path1"
+       cx="124.30891"
+       cy="350.28506"
+       rx="60.308907"
+       ry="86.400009" />
+    <ellipse
+       style="fill:#c87137;stroke-width:2.67327;stroke-linecap:square"
+       id="path1-1"
+       cx="252.92673"
+       cy="380.28506"
+       rx="60.308907"
+       ry="86.400009" />
+    <ellipse
+       style="fill:#c87137;stroke-width:2.67327;stroke-linecap:square"
+       id="path1-3"
+       cx="384.92673"
+       cy="350.28506"
+       rx="60.308907"
+       ry="86.400009" />
+  </g>
+</svg>

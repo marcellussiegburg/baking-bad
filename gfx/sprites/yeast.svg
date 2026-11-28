@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="512"
+   height="512"
+   viewBox="0 0 512 512"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.2 (ebf0e940d0, 2025-05-08)"
+   sodipodi:docname="yeast.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="px"
+     inkscape:zoom="0.93383789"
+     inkscape:cx="228.09098"
+     inkscape:cy="246.29542"
+     inkscape:window-width="1920"
+     inkscape:window-height="1011"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <path
+       sodipodi:type="inkscape:box3dside"
+       id="path29-9-8"
+       style="fill:#ffdd55;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:2.38827;stroke-linecap:square;stroke-linejoin:round"
+       inkscape:box3dsidetype="3"
+       d="m -260.70677,-86.536277 h 31.11812 v 28.789499 h -31.11812 z"
+       points="-229.58865,-86.536277 -229.58865,-57.746778 -260.70677,-57.746778 -260.70677,-86.536277 "
+       transform="matrix(9.551381,0,0,9.551381,2524.3769,1028.2636)" />
+    <path
+       sodipodi:type="inkscape:box3dside"
+       id="path31-4-8"
+       style="fill:#ffd42a;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:2.38827;stroke-linecap:square;stroke-linejoin:round"
+       inkscape:box3dsidetype="13"
+       d="m -244.48863,-95.319377 h 31.11811 l -16.21813,8.7831 h -31.11812 z"
+       points="-213.37052,-95.319377 -229.58865,-86.536277 -260.70677,-86.536277 -244.48863,-95.319377 "
+       transform="matrix(9.551381,0,0,9.551381,2524.3769,1028.2636)" />
+    <path
+       sodipodi:type="inkscape:box3dside"
+       id="path27-8-5"
+       style="fill:#ffcc00;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:2.77156;stroke-linecap:square;stroke-linejoin:round"
+       inkscape:box3dsidetype="6"
+       d="m -213.37052,-95.319377 v 28.789499 l -16.21813,8.7831 v -28.789499 z"
+       points="-213.37052,-66.529878 -229.58865,-57.746778 -229.58865,-86.536277 -213.37052,-95.319377 "
+       transform="matrix(9.551381,0,0,9.551381,2524.3769,1028.2636)" />
+  </g>
+</svg>
