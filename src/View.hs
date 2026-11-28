@@ -110,7 +110,8 @@ debugLines phase gameData =
     foodEntry (food, count) = name (foodKind food) ++ " x" ++ show count
     stockEntry (ingredient, count) =
       name (ingredientKind ingredient) ++ " x" ++ show count ++ " " ++ statsText ingredient
-    ingredientEntry (ingredient, amount) = name (ingredientKind ingredient) ++ " (" ++ show amount ++ ") " ++ statsText ingredient
+    ingredientEntry (ingredient, amount) =
+      name (ingredientKind ingredient) ++ " (" ++ show amount ++ ") " ++ statsText ingredient
 
     statsText ingredient =
       "{"
