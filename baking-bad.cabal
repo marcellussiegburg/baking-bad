@@ -22,6 +22,11 @@ library
       Sound
       View
   other-modules:
+      Data
+      Data.Language
+      Data.Language.English
+      Data.Language.German
+      Data.Language.Swedish
       Paths_baking_bad
   hs-source-dirs:
       src
