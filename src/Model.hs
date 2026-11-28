@@ -34,6 +34,7 @@ initialGameState =
       , selectedIngredients = []
       , doughIngredients = []
       , frameCounter = 0
+      , showDebug = False
       }
 
 data Ingredient = Ingredient
@@ -69,6 +70,7 @@ data GameData = GameData
   , selectedIngredients :: Map Ingredient Double
   , doughIngredients :: Map Ingredient Double
   , frameCounter :: Int
+  , showDebug :: Bool
   }
 
 data Language
