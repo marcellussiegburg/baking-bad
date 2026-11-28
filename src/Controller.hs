@@ -1,16 +1,19 @@
 {-# LANGUAGE OverloadedRecordDot #-}
+{-# LANGUAGE RecordWildCards #-}
 
 module Controller (inputHandler, iterator) where
 
-import Data.Map (keys, update)
+import Data.Map ((!?), delete, insert, keys, update)
 import Graphics.Gloss.Interface.IO.Game (Event (..), Key (..))
 
-import Model (Food (..), GameData (..), GameState (..), GoodsField (..))
+import Model (Food (..), GameData (..), GameState (..), GoodsField (..), Ingredient)
 
 inputHandler :: Event -> GameState -> GameState
 inputHandler (EventKey (Char 's') _ _ _) (Selling state) = Selling $ case keys (inventory state) of
   (food : _) -> sell state food
   [] -> state
+-- dummy
+inputHandler (EventKey (Char 'z') _ _ _) (Bakery state) = Bakery $ selectIngredient state undefined undefined
 inputHandler _ state = state
 
 iterator :: Float -> GameState -> IO GameState
@@ -44,3 +47,16 @@ sell gameData food =
           $ inventory gameData
     , funds = funds gameData + price food.goodsField
     }
+
+selectIngredient :: GameData -> Ingredient -> Double -> GameData
+selectIngredient state@GameData{..} ingredient amount = case stockedIngredients !? ingredient of
+  Nothing -> state
+  Just howMuch
+    | howMuch < amount -> state
+      { stockedIngredients = insert ingredient (howMuch-amount) stockedIngredients
+      , selectedIngredients = insert ingredient amount selectedIngredients
+      }
+    | otherwise -> state
+      { stockedIngredients = delete ingredient stockedIngredients
+      , selectedIngredients = insert ingredient howMuch selectedIngredients
+      }
