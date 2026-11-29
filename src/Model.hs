@@ -82,19 +82,20 @@ useWhisk minutes dough =
   dough { doughStats = Map.insertWith (+) Aeration aerationGain (doughStats dough) }
   where
     isBlocked = Map.member flour (doughIngredients dough)
-    aerationGain = if isBlocked then 0 else max 1 (minutes * 0.2)
+    aerationGain = if isBlocked then 0 else min 1 (minutes * 0.2)
 
 bake :: Dough -> Food
-bake dough = (classify (doughStats dough))
+bake dough = classification { stats = doughStats dough }
   where
-    classify _ = cake -- todo: actually classify things
+    classification = if aeration > 0.5 then cake else burnedMess
+    aeration = Map.findWithDefault 0 Aeration (doughStats dough)
 
 data Food = Food
   { goodsField :: GoodsField
   , foodKind :: FoodKind
   , stats :: Map StatKey Double
   }
-  deriving (Eq, Ord)
+  deriving (Eq, Ord, Show)
 
 data GoodsField = GoodsField
   { asset :: FilePath
@@ -132,7 +133,7 @@ data IngredientKind
 data FoodKind
   = Cake
   | Charred
-  deriving (Eq, Ord)
+  deriving (Eq, Ord, Show)
 
 flour :: Ingredient
 flour =
@@ -163,7 +164,7 @@ cake =
   Food
     { goodsField =
         GoodsField
-          { asset = undefined
+          { asset = ""
           , price = 10
           }
     , foodKind = Cake
@@ -175,7 +176,7 @@ burnedMess =
   Food
     { goodsField =
         GoodsField
-          { asset = undefined
+          { asset = ""
           , price = 0
           }
     , foodKind = Charred
