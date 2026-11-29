@@ -294,7 +294,7 @@ marketRow gameData i ingredient =
   where
     y = 140 - 70 * fromIntegral i
     name = ingredientName gameData.translate (ingredientKind ingredient)
-    cost = price $ ingredient.goodsField
+    cost = price ingredient.goodsField
 
 sellButton :: (T.StringId -> String) -> Picture
 sellButton = button T.BtnSell
