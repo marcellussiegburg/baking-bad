@@ -30,11 +30,14 @@ import Graphics.Gloss.Data.Picture (Picture)
 
 import Data.Map qualified as Map
 
-import Data.Translation.English
 import Sound (SoundAsset)
 import Sprite (SpriteAsset)
 
 import Data.Translation qualified as T
+import Data.Translation.English
+import Data.Translation.German
+import Data.Translation.Swedish
+
 import Sprite qualified as Sprite
 
 initialGameState :: (SpriteAsset -> Picture) -> (SoundAsset -> IO ()) -> GameState
@@ -43,7 +46,7 @@ initialGameState sprite playSound =
     $ GameData
       { funds = 20
       , inventory = []
-      , translate = english
+      , translate = german
       , playSound = playSound
       , sprite = sprite
       , stockedIngredients = []

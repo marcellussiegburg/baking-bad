@@ -18,7 +18,8 @@ import Graphics.Gloss (
 
 import Data.Map qualified as Map
 
-import Data.Translation (StringId)
+import qualified Data.Translation as T (StringId(..))
+
 import Model (
   Food (foodKind),
   GameData (..),
@@ -69,7 +70,7 @@ hud phase gameData =
       ]
       ++ zipWith placeIcon [0 ..] (Map.toList $ inventory gameData)
   where
-    fundsText = "Funds: " ++ show (funds gameData)
+    fundsText = (gameData.translate T.Funds) ++ ": " ++ show (funds gameData)
 
     placeIcon :: Int -> (Food, Int) -> Picture
     placeIcon i item = Translate (-200 + 80 * fromIntegral i) 340 $ inventoryIcon item
@@ -83,13 +84,13 @@ inventoryIcon (_food, count) =
 
 renderer :: GameState -> Picture
 renderer TitleScreen = Blank
-renderer (Bakery gameData) = gameScreen "Baking" gameData
+renderer (Bakery gameData) = gameScreen (gameData.translate T.Baking) gameData
 renderer (Market gameData) =
   Pictures
     [ marketScreen gameData.translate
-    , gameScreen "Market" gameData
+    , gameScreen (gameData.translate T.Buying) gameData
     ]
-renderer (Selling gameData) = gameScreen "Selling" gameData
+renderer (Selling gameData) = gameScreen (gameData.translate T.Selling) gameData
 
 gameScreen :: String -> GameData -> Picture
 gameScreen phase gameData =
@@ -110,7 +111,7 @@ gameScreen phase gameData =
       intercalate ", "
         $ map
           ( \(i, a) ->
-              ingredientName (translate gameData) (ingredientKind i)
+              ingredientName (gameData.translate) (ingredientKind i)
                 ++ " ("
                 ++ show a
                 ++ ")"
@@ -119,12 +120,12 @@ gameScreen phase gameData =
         $ selectedIngredients gameData
 
 -- marketscreen listing the ingredients for sale
-marketScreen :: (StringId -> String) -> Picture
+marketScreen :: (T.StringId -> String) -> Picture
 marketScreen translate =
   Pictures
     $ [ Translate 0 (-20) $ Color (greyN 0.2) $ rectangleSolid 700 560
       , Translate 0 (-20) $ Color white $ rectangleWire 700 560
-      , Translate (-320) 210 $ Scale 0.3 0.3 $ Color white $ Text "Marketplace"
+      , Translate (-320) 210 $ Scale 0.3 0.3 $ Color white $ Text $ translate T.Marketplace
       , Color white $ Line [(-330, 195), (330, 195)]
       ]
       ++ zipWith (marketRow translate) [0 ..] marketIngredients
@@ -132,13 +133,13 @@ marketScreen translate =
 marketIngredients :: [Ingredient]
 marketIngredients = [flour, milk]
 
-marketRow :: (StringId -> String) -> Int -> Ingredient -> Picture
+marketRow :: (T.StringId -> String) -> Int -> Ingredient -> Picture
 marketRow translate i ingredient =
   Pictures
     [ Translate (-290) y $ Color orange $ rectangleSolid 40 40
     , Translate (-250) (y - 10) $ Scale 0.2 0.2 $ Color white $ Text name
     , Translate (-20) (y - 10) $ Scale 0.2 0.2 $ Color white $ Text $ show cost
-    , Translate 230 y buyButton
+    , Translate 230 y $ buyButton translate
     ]
   where
     y = 140 - 70 * fromIntegral i
@@ -146,12 +147,12 @@ marketRow translate i ingredient =
     cost = price $ goodsField ingredient
 
 -- button doesnt do anything as of right now, its just drawn.
-buyButton :: Picture
-buyButton =
+buyButton :: (T.StringId -> String) -> Picture
+buyButton translate =
   Pictures
     [ Color haskellPurple $ rectangleSolid 120 40
     , Color nixLightBlue $ rectangleWire 120 40
-    , Translate (-19) (-9) $ Scale 0.18 0.18 $ Color white $ Text "Buy"
+    , Translate (-19) (-9) $ Scale 0.18 0.18 $ Color white $ Text $ translate T.BtnBuy
     ]
 
 -- haskell and nix color theme
