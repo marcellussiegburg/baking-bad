@@ -150,14 +150,16 @@ debugLines phase gameData =
   , "inventory: " ++ commaList (map foodEntry $ Map.toList $ inventory gameData)
   , "stockedIngredients: "
       ++ commaList (map stockEntry $ Map.toList $ stockedIngredients gameData)
-  , "selectedIngredients: " ++ commaList (map ingredientEntry $ selectedIngredients gameData)
+  , "selectedIngredients: "
+      ++ commaList (map ingredientEntry $ Map.toList $ selectedIngredients gameData)
+  , "doughIngredients: " ++ commaList (map ingredientEntry $ Map.toList $ doughIngredients gameData)
   ]
   where
     foodEntry (food, count) = englishName (foodKind food) ++ " x" ++ show count
     stockEntry (ingredient, count) =
       englishName (ingredientKind ingredient) ++ " x" ++ show count ++ " " ++ statsText ingredient
-    ingredientEntry ingredient =
-      englishName (ingredientKind ingredient) ++ " " ++ statsText ingredient
+    ingredientEntry (ingredient, count) =
+      englishName (ingredientKind ingredient) ++ " x" ++ show count ++ " " ++ statsText ingredient
 
     statsText ingredient =
       "{"

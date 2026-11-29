@@ -81,12 +81,34 @@
               "
           '';
         };
+        bitmaps =
+          pkgs.runCommandLocal "convert-svgs-to-bitmaps"
+            {
+              src = ./gfx/sprites;
+              nativeBuildInputs = [ pkgs.imagemagick ];
+            }
+            ''
+              mkdir -p $out
+              for svg in "$src"/*.svg; do
+                name=$(basename "$svg" .svg)
+                magick -background none "$svg" \
+                  -type TrueColorAlpha "$out/$name.bmp"
+              done
+            '';
+
+        preprocessedSource = pkgs.runCommand "baking-bad-source" { } ''
+          cp -a ${./.} $out
+          chmod -R u+w $out
+          mkdir -p $out/gfx/bitmap
+          cp ${bitmaps}/*.bmp $out/gfx/bitmap/
+        '';
       in
       {
         packages = {
           inherit fourmolu;
+          inherit bitmaps;
           default = hPkgs.developPackage {
-            root = ./.;
+            root = preprocessedSource;
             name = "baking-bad";
           };
         };
@@ -148,6 +170,13 @@
           };
           ci = pkgs.mkShell {
             buildInputs = ciDevTools;
+          };
+          sprites = pkgs.mkShell {
+            buildInputs = with pkgs; [
+              inkscape
+              imagemagick
+              imv
+            ];
           };
         };
       }

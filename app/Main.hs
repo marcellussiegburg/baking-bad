@@ -3,27 +3,23 @@ module Main (main) where
 import Graphics.Gloss.Interface.IO.Game (playIO)
 import Sound.ALUT (runALUT, withProgNameAndArgs)
 
-import Assets (SoundAsset (..), playSound)
 import Controller (inputHandler, iterator)
 import Model (initialGameState)
+import Sound (SoundAsset (..), initialiseSounds)
 import View (background, renderer, window)
 
 fps :: Int
 fps = 60
 
-gameloop :: IO ()
-gameloop =
+main :: IO ()
+main = withProgNameAndArgs runALUT $ \_progName _targs -> do
+  playSound <- initialiseSounds
+  playSound Bounce
   playIO
     window
     background
     fps
-    initialGameState
+    (initialGameState playSound)
     (pure . renderer)
     (\event -> pure . inputHandler event)
     iterator
-
-main :: IO ()
-main = do
-  withProgNameAndArgs runALUT $ \_progName _targs -> do
-    playSound Bounce
-    gameloop
