@@ -13,13 +13,15 @@ maintainer:     marcellus.siegburg@gmail.com
 license:        MIT
 license-file:   LICENSE
 build-type:     Simple
+data-files:
+    sfx/bounce.wav
 
 library
   exposed-modules:
-      Assets
       Controller
       Model
       Sound
+      Sprite
       View
   other-modules:
       Data.Language

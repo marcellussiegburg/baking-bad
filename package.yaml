@@ -10,6 +10,9 @@ category: Game
 version: 0.0.0.1
 extra-source-files: []
 build-tools: []
+data-files:
+  - sfx/*.wav
+  - gfx/sprites/*.bmp
 ghc-options:
   - -Wall
   - -Wincomplete-uni-patterns
@@ -32,11 +35,8 @@ executables:
 library:
   source-dirs: src
   exposed-modules:
-    - Assets
     - Controller
     - Model
     - Sound
+    - Sprite
     - View
-data-file:
-  - assets/*.wav
-  - assets/*.bmp

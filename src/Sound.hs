@@ -1,14 +1,17 @@
-module Sound (playSoundFile) where
+module Sound (
+  initialiseSounds,
+  SoundAsset (..),
+) where
 
 import Control.Concurrent (forkIO, threadDelay)
+import Control.Exception
 import Data.Functor (void)
-import Data.IORef (IORef, newIORef, readIORef, writeIORef)
 import Sound.ALUT
-import System.IO.Unsafe (unsafePerformIO)
+import System.FilePath ((</>))
 
-{-# NOINLINE soundBuffer #-}
-soundBuffer :: IORef (Maybe Buffer)
-soundBuffer = unsafePerformIO $ newIORef Nothing
+import Paths_baking_bad
+
+data SoundAsset = Bounce
 
 waitUntilSoundPlaybackFinished :: Source -> IO ()
 waitUntilSoundPlaybackFinished source = do
@@ -19,15 +22,25 @@ waitUntilSoundPlaybackFinished source = do
       waitUntilSoundPlaybackFinished source
     _ -> return ()
 
-playSoundFile :: FilePath -> IO ()
-playSoundFile fileName = do
-  mBuf <- readIORef soundBuffer
-  buf <- case mBuf of
-    Just b -> return b
-    Nothing -> do
-      b <- createBuffer (File fileName)
-      writeIORef soundBuffer (Just b)
-      return b
+initialiseSounds :: IO (SoundAsset -> IO ())
+initialiseSounds = do
+  dataDir <- getDataDir
+  let
+    bufferFrom p =
+      let
+        path = dataDir </> "sfx" </> p
+      in
+        try (createBuffer (File path)) >>= \case
+          Left (_ :: SomeException) -> error $ "Sound " ++ path ++ " could not be found"
+          Right x -> pure x
+  bounce <- bufferFrom "bounce.wav"
+  pure . playSound $ \case
+    Bounce -> bounce
+
+playSound :: (SoundAsset -> Buffer) -> SoundAsset -> IO ()
+playSound toBuffer sound = do
+  let
+    buf = toBuffer sound
   source <- genObjectName
   buffer source $= Just buf
   Sound.ALUT.play [source]

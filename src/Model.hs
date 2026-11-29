@@ -28,15 +28,21 @@ module Model (
 ) where
 
 import Data.Map (Map)
+import Graphics.Gloss.Data.Picture (Picture)
 
 import Data.Map qualified as Map
 
-initialGameState :: GameState
-initialGameState =
+import Sound (SoundAsset)
+import Sprite (SpriteAsset)
+
+initialGameState :: (SpriteAsset -> Picture) -> (SoundAsset -> IO ()) -> GameState
+initialGameState sprite playSound =
   Bakery
     $ GameData
       { funds = 20
       , inventory = []
+      , playSound = playSound
+      , sprite = sprite
       , stockedIngredients = []
       , selectedIngredients = []
       , currentDough = emptyDough
@@ -112,6 +118,8 @@ data GameState
 data GameData = GameData
   { funds :: Double
   , inventory :: Map Food Int
+  , playSound :: SoundAsset -> IO ()
+  , sprite :: SpriteAsset -> Picture
   , stockedIngredients :: Map Ingredient Double
   , selectedIngredients :: Map Ingredient Double
   , currentDough :: Dough
