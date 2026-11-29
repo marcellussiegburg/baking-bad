@@ -95,7 +95,7 @@ shadedWoodColor = makeColorI 110 72 40 255
 
 -- tools
 tools :: GameData -> Picture
-tools gameData = Pictures $ zipWith tool [0 ..] [(Mixer, 0), (Roller, -20)]
+tools gameData = Pictures $ zipWith tool [0 ..] [(Mixer, 0), (Kneading, 0)]
   where
     tool :: Int -> (SpriteAsset, Float) -> Picture
     tool i (asset, dy) = drawSprite gameData asset (x, tableTop - 20 + dy) 100
