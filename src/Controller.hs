@@ -4,10 +4,31 @@
 
 module Controller (inputHandler, iterator) where
 
-import Data.Map (delete, foldrWithKey, insert, keys, update, (!?))
-import Graphics.Gloss.Interface.IO.Game (Event (..), Key (..), KeyState (..), SpecialKey (..))
+import Data.Map (
+  delete,
+  foldrWithKey,
+  insert,
+  keys,
+  unionWith,
+  update,
+  (!?),
+ )
+import Graphics.Gloss.Interface.IO.Game (
+  Event (..),
+  Key (..),
+  KeyState (..),
+  SpecialKey (..),
+ )
 
-import Model (Food (..), GameData (..), GameState (..), GoodsField (..), Ingredient, addIngredient)
+import Model (
+  Food (..),
+  GameData (..),
+  GameState (..),
+  GoodsField (..),
+  Ingredient,
+  addIngredient,
+  emptyDough,
+ )
 
 inputHandler :: Event -> GameState -> GameState
 inputHandler (EventKey (SpecialKey KeyF1) Down _ _) state =
@@ -18,8 +39,12 @@ inputHandler (EventKey (Char 's') _ _ _) (Selling state) = Selling $ case keys (
 -- dummies
 inputHandler (EventKey (Char 'z') _ _ _) (Bakery state) =
   Bakery $ selectIngredient state undefined undefined
+inputHandler (EventKey (Char 'x') _ _ _) (Bakery state) =
+  Bakery $ clearSelection state
 inputHandler (EventKey (Char 'y') _ _ _) (Bakery state) =
   Bakery $ addSelectionToDough state
+inputHandler (EventKey (Char 'c') _ _ _) (Bakery state) =
+  Bakery $ tossDough state
 inputHandler _e state = state
 
 -- | Apply a change to the game data, whichever phase we are in.
@@ -85,4 +110,17 @@ addSelectionToDough state@GameData {..} =
           currentDough
           selectedIngredients
     , selectedIngredients = []
+    }
+
+clearSelection :: GameData -> GameData
+clearSelection state@GameData {..} =
+  state
+    { stockedIngredients = unionWith (+) selectedIngredients stockedIngredients
+    , selectedIngredients = []
+    }
+
+tossDough :: GameData -> GameData
+tossDough state =
+  state
+    { currentDough = emptyDough
     }
