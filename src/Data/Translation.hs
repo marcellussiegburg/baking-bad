@@ -6,6 +6,8 @@ data StringId
   | Flour
   | Milk
   | UiBaking
+  | UiBuy
+  | UiFunds
   | UiMarket
   | UiMarketplace
   | UiSelling

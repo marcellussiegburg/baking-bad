@@ -11,6 +11,8 @@ english = \case
   Flour -> "flour"
   Milk -> "milk"
   UiBaking -> "Baking"
+  UiBuy -> "Buy"
+  UiFunds -> "Funds"
   UiMarket -> "Market"
   UiMarketplace -> "Marketplace"
   UiSelling -> "Selling"

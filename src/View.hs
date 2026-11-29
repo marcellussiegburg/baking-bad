@@ -79,7 +79,8 @@ hud phase gameData =
       ]
       ++ zipWith placeIcon [0 ..] (Map.toList $ inventory gameData)
   where
-    fundsText = "Funds: " ++ show (funds gameData)
+    translate = gameData.translate
+    fundsText = translate T.UiFunds ++ ": " ++ show (funds gameData)
 
     placeIcon :: Int -> (Food, Int) -> Picture
     placeIcon i item = Translate (-200 + 80 * fromIntegral i) 340 $ inventoryIcon item
@@ -231,7 +232,7 @@ marketRow translate i ingredient =
     [ Translate (-290) y $ Color orange $ rectangleSolid 40 40
     , Translate (-250) (y - 10) $ Scale 0.2 0.2 $ Color white $ Text name
     , Translate (-20) (y - 10) $ Scale 0.2 0.2 $ Color white $ Text $ show cost
-    , Translate 230 y buyButton
+    , Translate 230 y $ buyButton translate
     ]
   where
     y = 140 - 70 * fromIntegral i
@@ -239,12 +240,12 @@ marketRow translate i ingredient =
     cost = price $ goodsField ingredient
 
 -- button doesnt do anything as of right now, its just drawn.
-buyButton :: Picture
-buyButton =
+buyButton :: (T.StringId -> String) -> Picture
+buyButton translate =
   Pictures
     [ Color haskellPurple $ rectangleSolid 120 40
     , Color nixLightBlue $ rectangleWire 120 40
-    , Translate (-19) (-9) $ Scale 0.18 0.18 $ Color white $ Text "Buy"
+    , Translate (-19) (-9) $ Scale 0.18 0.18 $ Color white $ Text $ translate T.UiBuy
     ]
 
 -- haskell and nix color theme

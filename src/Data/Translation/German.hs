@@ -11,6 +11,8 @@ german = \case
   Flour -> "Mehl"
   Milk -> "Milch"
   UiBaking -> "Backen"
+  UiBuy -> "kaufen"
+  UiFunds -> "Kapital"
   UiMarket -> "Markt"
   UiMarketplace -> "Marktplatz"
   UiSelling -> "Verkaufen"
