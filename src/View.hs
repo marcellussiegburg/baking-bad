@@ -104,7 +104,13 @@ gameScreen phase gameData =
   where
     selectInfo =
       intercalate ", "
-        $ map (\(i, a) -> ingredientName (translate gameData) (ingredientKind i) ++ " (" ++ show a ++ ")")
+        $ map
+          ( \(i, a) ->
+              ingredientName (translate gameData) (ingredientKind i)
+                ++ " ("
+                ++ show a
+                ++ ")"
+          )
         $ Map.toList
         $ selectedIngredients gameData
 
