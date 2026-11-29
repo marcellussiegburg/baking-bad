@@ -111,29 +111,7 @@
           root = preprocessedSource;
           name = "baking-bad";
         };
-
-        # The build output for shipping: the Haskell libraries are linked into
-        # the executable, and the GHC package db plus all .so and .a files are
-        # dropped from the output, so it is just bin/baking-bad and the data
-        # files (sprites and sounds).
-        #
-        # Not a *fully* static binary: nixpkgs only ships static archives for
-        # freeglut and libGLU, not for libGL (glvnd), libopenal or libalut, so
-        # the C libraries behind gloss and ALUT stay dynamically linked from
-        # the Nix store. A plain `gcc -static` against freeglut fails with
-        # "cannot find -lGL" for exactly that reason.
         staticGame = pkgs.haskell.lib.justStaticExecutables game;
-
-        # A relocatable folder to hand to people without Nix: the executable,
-        # the shared libraries it needs copied out of the store and rewired to
-        # find each other through $ORIGIN, and the asset files. Run the
-        # top-level baking-bad, not bin/baking-bad.
-        #
-        # The GL driver is deliberately left to the host: libGL is glvnd, a
-        # dispatcher that dlopen()s the vendor driver, so shipping it would
-        # shadow the GPU driver. Everything else, glibc included, is bundled
-        # and started through the bundled loader, so the host C library does
-        # not have to be as new as the one this was built against.
         bundle =
           pkgs.runCommand "baking-bad-bundle"
             {
