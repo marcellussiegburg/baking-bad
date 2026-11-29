@@ -210,3 +210,31 @@ instance Translatable FoodKind where
     , (English, "Cake")
     , (Swedish, "Tårta")
     ]
+
+data UiText
+  = Marketplace
+  | SalesCounter
+  | BtnBuy
+  | BtnSell
+
+instance Translatable UiText where
+  translate Marketplace =
+    [ (German, "Marketplatz")
+    , (English, "Marketplace")
+    , (Swedish, "??")
+    ]
+  translate SalesCounter =
+    [ (German, "Verkaufstheke")
+    , (English, "Counter")
+    , (Swedish, "??")
+    ]
+  translate BtnBuy =
+    [ (German, "Kaufen")
+    , (English, "Buy")
+    , (Swedish, "Köpa")
+    ]
+  translate BtnSell =
+    [ (German, "Verkaufen")
+    , (English, "Sell")
+    , (Swedish, "??")
+    ]
