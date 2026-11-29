@@ -30,7 +30,7 @@ initialiseSounds = do
       let
         path = dataDir </> "sfx" </> p
       in
-        try (createBuffer (File $ path)) >>= \case
+        try (createBuffer (File path)) >>= \case
           Left (_ :: SomeException) -> error $ "Sound " ++ path ++ " could not be found"
           Right x -> pure x
   bounce <- bufferFrom "bounce.wav"
