@@ -22,15 +22,22 @@ import Graphics.Gloss.Interface.IO.Game (
   SpecialKey (..),
  )
 
+import Data.Map qualified as Map
+
 import Layout (calendarArea, isInside, marketCloseArea, shelfAreas)
 import Model (
+  Dough (..),
   Food (..),
   GameData (..),
   GameState (..),
   GoodsField (..),
   Ingredient (..),
   addIngredient,
+  bake,
   emptyDough,
+  flour,
+  milk,
+  useWhisk,
  )
 
 inputHandler :: Event -> GameState -> GameState
@@ -49,11 +56,25 @@ inputHandler (EventKey (SpecialKey KeyF5) Down _ _) state =
 inputHandler (EventKey (Char 's') _ _ _) (Selling state) = Selling $ case keys (inventory state) of
   (food : _) -> sell state food
   [] -> state
+inputHandler (EventKey (Char 'b') _ _ _) (Bakery state) =
+  Bakery $ bakeSomething state
+inputHandler (EventKey (Char 'w') _ _ _) (Bakery state) =
+  Bakery $ whiskDough state
 -- dummies
 inputHandler (EventKey (Char 'z') _ _ _) (Market state) =
   Market $ buyIngredient state undefined undefined
-inputHandler (EventKey (Char 'z') _ _ _) (Bakery state) =
-  Bakery $ selectIngredient state undefined undefined
+inputHandler (EventKey (Char 'm') _ _ _) (Bakery state)
+  | Just n <- Map.lookup milk state.stockedIngredients
+  , n > 5 =
+      Bakery $ selectIngredient state milk 5
+  | otherwise =
+      Bakery state
+inputHandler (EventKey (Char 'f') _ _ _) (Bakery state)
+  | Just n <- Map.lookup flour state.stockedIngredients
+  , n > 20 =
+      Bakery $ selectIngredient state flour 20
+  | otherwise =
+      Bakery state
 inputHandler (EventKey (Char 'x') _ _ _) (Bakery state) =
   Bakery $ clearSelection state
 inputHandler (EventKey (Char 'y') _ _ _) (Bakery state) =
@@ -65,6 +86,9 @@ inputHandler (EventKey (MouseButton LeftButton) Down _ pos) (Bakery state)
   | isInside pos calendarArea = Selling state
   | any (isInside pos) shelfAreas = Market state
   | otherwise = Bakery state
+inputHandler (EventKey (MouseButton LeftButton) Down _ pos) (Selling state)
+  | isInside pos marketCloseArea = Bakery state
+  | otherwise = Selling state
 inputHandler (EventKey (MouseButton LeftButton) Down _ pos) (Market state)
   | isInside pos marketCloseArea = Bakery state
   | otherwise = Market state
@@ -150,6 +174,19 @@ addSelectionToDough state@GameData {..} =
           selectedIngredients
     , selectedIngredients = []
     }
+
+bakeSomething :: GameData -> GameData
+bakeSomething state@GameData {..}
+  | Dough ingredients _ <- currentDough, null ingredients = state
+  | otherwise =
+      state
+        { currentDough = emptyDough
+        , inventory = Map.insertWith (+) (bake currentDough) 1 inventory
+        }
+
+whiskDough :: GameData -> GameData
+whiskDough state@GameData {} =
+  state {currentDough = useWhisk 0.5 state.currentDough}
 
 clearSelection :: GameData -> GameData
 clearSelection state@GameData {..} =

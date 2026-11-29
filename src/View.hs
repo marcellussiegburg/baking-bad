@@ -11,7 +11,6 @@ import Graphics.Gloss (
   black,
   greyN,
   makeColorI,
-  orange,
   rectangleSolid,
   rectangleWire,
   red,
@@ -84,12 +83,12 @@ hud phase gameData =
     fundsText = gameData.translate T.Funds ++ ": " ++ show (funds gameData)
 
     placeIcon :: Int -> (Food, Int) -> Picture
-    placeIcon i item = Translate (-200 + 80 * fromIntegral i) 340 $ inventoryIcon item
+    placeIcon i item = Translate (-200 + 80 * fromIntegral i) 340 $ inventoryIcon gameData item
 
-inventoryIcon :: (Food, Int) -> Picture
-inventoryIcon (_food, count) =
+inventoryIcon :: GameData -> (Food, Int) -> Picture
+inventoryIcon gameData (food, count) =
   Pictures
-    [ Color orange $ rectangleSolid 24 24
+    [ asIcon gameData food
     , Translate 18 (-6) $ Scale 0.12 0.12 $ Color white $ Text $ "x" ++ show count
     ]
 
@@ -261,9 +260,6 @@ haskellPurple, nixLightBlue :: Color
 haskellPurple = makeColorI 94 80 134 255 -- #5E5086
 nixLightBlue = makeColorI 126 186 228 255 -- #7EBAE4
 
-ingredientPlaceholder :: Float -> Picture
-ingredientPlaceholder y = Translate (-290) y $ Color orange $ rectangleSolid 40 40
-
 foodGoodsField :: Food -> GoodsField
 foodGoodsField Food {goodsField = gf} = gf
 
@@ -274,6 +270,11 @@ asIcon :: GameData -> Food -> Picture
 asIcon gameData food = Scale 0.08 0.08 $ sprite gameData icon
   where
     icon = asset $ foodGoodsField food
+
+ingredientIcon' :: GameData -> Ingredient -> Picture
+ingredientIcon' gameData ingredient = Scale 0.08 0.08 $ sprite gameData icon
+  where
+    icon = asset ingredient.goodsField
 
 marketIngredients :: [Ingredient]
 marketIngredients = [flour, milk]
@@ -292,7 +293,7 @@ marketScreen gameData =
 marketRow :: GameData -> Int -> Ingredient -> Picture
 marketRow gameData i ingredient =
   Pictures
-    [ ingredientPlaceholder y
+    [ Translate (-290) y $ ingredientIcon' gameData ingredient
     , Translate (-250) (y - 10) $ Scale 0.2 0.2 $ Color white $ Text name
     , Translate (-20) (y - 10) $ Scale 0.2 0.2 $ Color white $ Text $ show cost
     , Translate 230 y $ buyButton gameData.translate
