@@ -18,8 +18,6 @@ import Graphics.Gloss (
 
 import Data.Map qualified as Map
 
-import qualified Data.Translation as T (StringId(..))
-
 import Model (
   Food (foodKind),
   GameData (..),
@@ -31,6 +29,8 @@ import Model (
   ingredientName,
   milk,
  )
+
+import Data.Translation qualified as T (StringId (..))
 
 -- Graphics
 windowWidth :: Int
