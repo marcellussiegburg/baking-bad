@@ -34,7 +34,6 @@ import Model (
 inputHandler :: Event -> GameState -> GameState
 inputHandler (EventKey (SpecialKey KeyF1) Down _ _) state =
   modifyGameData (\d -> d {showDebug = not $ showDebug d}) state
-
 inputHandler (EventKey (SpecialKey KeyF2) Down _ _) state =
   switchState (\_ -> TitleScreen) state
 inputHandler (EventKey (SpecialKey KeyF3) Down _ _) state =
@@ -43,7 +42,6 @@ inputHandler (EventKey (SpecialKey KeyF4) Down _ _) state =
   switchState Market state
 inputHandler (EventKey (SpecialKey KeyF5) Down _ _) state =
   switchState Selling state
-
 inputHandler (EventKey (Char 's') _ _ _) (Selling state) = Selling $ case keys (inventory state) of
   (food : _) -> sell state food
   [] -> state
