@@ -22,6 +22,8 @@ import Graphics.Gloss.Interface.IO.Game (
   SpecialKey (..),
  )
 
+import Data.Map qualified as Map
+
 import Layout (calendarArea, isInside, marketCloseArea, shelfAreas)
 import Model (
   Food (..),
@@ -29,8 +31,11 @@ import Model (
   GameState (..),
   GoodsField (..),
   Ingredient (..),
+  IngredientKind (..),
   addIngredient,
   emptyDough,
+  flour,
+  milk,
  )
 
 inputHandler :: Event -> GameState -> GameState
@@ -52,8 +57,18 @@ inputHandler (EventKey (Char 's') _ _ _) (Selling state) = Selling $ case keys (
 -- dummies
 inputHandler (EventKey (Char 'z') _ _ _) (Market state) =
   Market $ buyIngredient state undefined undefined
-inputHandler (EventKey (Char 'z') _ _ _) (Bakery state) =
-  Bakery $ selectIngredient state undefined undefined
+inputHandler (EventKey (Char 'm') _ _ _) (Bakery state)
+  | Just n <- Map.lookup milk state.stockedIngredients
+  , n > 5 =
+      Bakery $ selectIngredient state milk 5
+  | otherwise =
+      Bakery state
+inputHandler (EventKey (Char 'f') _ _ _) (Bakery state)
+  | Just n <- Map.lookup flour state.stockedIngredients
+  , n > 20 =
+      Bakery $ selectIngredient state flour 20
+  | otherwise =
+      Bakery state
 inputHandler (EventKey (Char 'x') _ _ _) (Bakery state) =
   Bakery $ clearSelection state
 inputHandler (EventKey (Char 'y') _ _ _) (Bakery state) =
@@ -65,6 +80,9 @@ inputHandler (EventKey (MouseButton LeftButton) Down _ pos) (Bakery state)
   | isInside pos calendarArea = Selling state
   | any (isInside pos) shelfAreas = Market state
   | otherwise = Bakery state
+inputHandler (EventKey (MouseButton LeftButton) Down _ pos) (Selling state)
+  | isInside pos marketCloseArea = Bakery state
+  | otherwise = Selling state
 inputHandler (EventKey (MouseButton LeftButton) Down _ pos) (Market state)
   | isInside pos marketCloseArea = Bakery state
   | otherwise = Market state
