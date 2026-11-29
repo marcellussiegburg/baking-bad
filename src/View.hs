@@ -11,6 +11,7 @@ import Graphics.Gloss (
   orange,
   rectangleSolid,
   rectangleWire,
+  red,
   white,
  )
 
@@ -93,6 +94,15 @@ wallColor = makeColorI 205 205 205 255
 woodColor = makeColorI 150 110 70 255
 shadedWoodColor = makeColorI 110 72 40 255
 
+-- placeholder calendar
+calendar :: Picture
+calendar =
+  Pictures
+    [ box white (500, 200) (110, 130)
+    , box red (500, 253) (110, 24)
+    , box (greyN 0.85) (500, 190) (40, 40)
+    ]
+
 -- tools
 tools :: GameData -> Picture
 tools gameData = Pictures $ zipWith tool [0 ..] [(Mixer, 0), (Kneading, 0)]
@@ -149,6 +159,7 @@ bakingScreen :: GameData -> Picture
 bakingScreen gameData =
   Pictures
     [ box wallColor (0, -20) (1280, 680)
+    , calendar
     , shelf gameData
     , box woodColor (0, tableTop - tableHeight / 2) (1280, tableHeight)
     , box shadedWoodColor (0, tableBottom) (1280, 16)
