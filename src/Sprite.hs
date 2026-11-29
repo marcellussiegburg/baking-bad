@@ -27,6 +27,7 @@ data SpriteAsset
   | Egg
   | Flour
   | Heat
+  | Kneading
   | Milk
   | Mix
   | Mixer
@@ -66,6 +67,7 @@ initialiseSprites = do
   egg <- picFrom "egg"
   flour <- picFrom "flour"
   heat <- picFrom "heat"
+  kneading <- picFrom "kneading"
   milk <- picFrom "milk"
   mix <- picFrom "mix"
   mixer <- picFrom "mixer"
@@ -93,6 +95,7 @@ initialiseSprites = do
     Egg -> egg
     Flour -> flour
     Heat -> heat
+    Kneading -> kneading
     Milk -> milk
     Mix -> mix
     Mixer -> mixer
