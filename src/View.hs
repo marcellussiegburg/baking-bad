@@ -27,6 +27,7 @@ import Model (
   flour,
   milk,
  )
+import Sprite (SpriteAsset (..))
 
 -- Graphics
 windowWidth :: Int
@@ -57,6 +58,12 @@ textLine row str =
 textLines :: [String] -> Picture
 textLines strs = Pictures $ zipWith textLine [0 ..] strs
 
+drawSprite :: GameData -> SpriteAsset -> (Float, Float) -> Float -> Picture
+drawSprite gameData asset (x, y) size =
+  Translate x y $ Scale s s $ sprite gameData asset
+  where
+    s = size / 512
+
 hud :: String -> GameData -> Picture
 hud phase gameData =
   Pictures
@@ -78,9 +85,12 @@ inventoryIcon (_food, count) =
     , Translate 18 (-6) $ Scale 0.12 0.12 $ Color white $ Text $ "x" ++ show count
     ]
 
+bakingScreen :: GameData -> Picture
+bakingScreen gameData = drawSprite gameData Bowl (-60, -40) 260
+
 renderer :: GameState -> Picture
 renderer TitleScreen = Blank
-renderer (Bakery gameData) = gameScreen "Baking" gameData
+renderer (Bakery gameData) = Pictures [bakingScreen gameData, gameScreen "Baking" gameData]
 renderer (Market gameData) = Pictures [marketScreen, gameScreen "Market" gameData]
 renderer (Selling gameData) = gameScreen "Selling" gameData
 
