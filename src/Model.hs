@@ -30,9 +30,9 @@ import Graphics.Gloss.Data.Picture (Picture)
 
 import Data.Map qualified as Map
 
-import Data.Translation.English
+-- import Data.Translation.English
 import Data.Translation.German
-import Data.Translation.Swedish
+-- import Data.Translation.Swedish
 import Sound (SoundAsset)
 import Sprite (SpriteAsset)
 
