@@ -182,6 +182,7 @@ renderer (Bakery gameData) =
 renderer (Market gameData) =
   Pictures
     [ marketScreen gameData.translate
+    , closeButton marketCloseArea
     , gameScreen (gameData.translate T.UiMarket) gameData
     ]
 renderer (Selling gameData) = gameScreen (gameData.translate T.UiSelling) gameData
@@ -212,6 +213,19 @@ gameScreen phase gameData =
           )
         $ Map.toList
         $ selectedIngredients gameData
+
+-- red square for closing the market screen
+closeButton :: Area -> Picture
+closeButton area =
+  Pictures
+    [ box red (x, y) (w, h)
+    , Color white $ Line [(x - d, y - d), (x + d, y + d)]
+    , Color white $ Line [(x - d, y + d), (x + d, y - d)]
+    ]
+  where
+    (x, y) = areaCenter area
+    (w, h) = areaSize area
+    d = w / 4
 
 -- marketscreen listing the ingredients for sale
 marketScreen :: (T.StringId -> String) -> Picture

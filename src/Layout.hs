@@ -7,6 +7,7 @@ module Layout (
   topShelfY,
   bottomShelfY,
   shelfAreas,
+  marketCloseArea,
 ) where
 
 data Area = Area
@@ -24,15 +25,16 @@ shelfWidth = 420
 topShelfY = 195
 bottomShelfY = 60
 
-{-| Clickable area of one shelf board. It stops at the top of the board, where
-the ingredients stand, so it never overlaps them, and reaches a bit below the
-board so it is not too thin to click.
--}
+-- area for the two shelves
 shelfAreaAt :: Float -> Area
 shelfAreaAt y = Area (shelfX, y - 9) (shelfWidth, 30)
 
 shelfAreas :: [Area]
 shelfAreas = map shelfAreaAt [topShelfY, bottomShelfY]
+
+-- x to close tha market
+marketCloseArea :: Area
+marketCloseArea = Area (322, 232) (36, 36)
 
 -- is the point inside the area?
 isInside :: (Float, Float) -> Area -> Bool

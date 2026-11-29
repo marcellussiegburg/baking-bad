@@ -21,7 +21,7 @@ import Graphics.Gloss.Interface.IO.Game (
   MouseButton (..),
   SpecialKey (..),
  )
-import Layout (calendarArea, isInside, shelfAreas)
+import Layout (calendarArea, isInside, marketCloseArea, shelfAreas)
 
 import Model (
   Food (..),
@@ -65,6 +65,9 @@ inputHandler (EventKey (MouseButton LeftButton) Down _ pos) (Bakery state)
   | isInside pos calendarArea = Selling state
   | any (isInside pos) shelfAreas = Market state
   | otherwise = Bakery state
+inputHandler (EventKey (MouseButton LeftButton) Down _ pos) (Market state)
+  | isInside pos marketCloseArea = Bakery state
+  | otherwise = Market state
 inputHandler _e state = state
 
 -- | Apply a change to the game data, whichever phase we are in.
