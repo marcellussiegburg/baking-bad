@@ -1,3 +1,5 @@
+{-# LANGUAGE OverloadedRecordDot #-}
+
 module View where
 
 import Data.List (intercalate)
@@ -16,6 +18,7 @@ import Graphics.Gloss (
 
 import Data.Map qualified as Map
 
+import Data.Language (StringId)
 import Model (
   Food (foodKind),
   GameData (..),
@@ -23,10 +26,10 @@ import Model (
   GoodsField (..),
   Ingredient (..),
   flour,
+  foodName,
+  ingredientName,
   milk,
  )
-
-import Data.Language (StringId)
 
 -- Graphics
 windowWidth :: Int
@@ -81,7 +84,7 @@ inventoryIcon (_food, count) =
 renderer :: GameState -> Picture
 renderer TitleScreen = Blank
 renderer (Bakery gameData) = gameScreen "Baking" gameData
-renderer (Market gameData) = Pictures [marketScreen (gameDate.language), gameScreen "Market" gameData]
+renderer (Market gameData) = Pictures [marketScreen (gameData.language), gameScreen "Market" gameData]
 renderer (Selling gameData) = gameScreen "Selling" gameData
 
 gameScreen :: String -> GameData -> Picture
@@ -117,7 +120,7 @@ marketRow language i ingredient =
     ]
   where
     y = 140 - 70 * fromIntegral i
-    name = englishName $ ingredientKind ingredient
+    name = ingredientName language (ingredientKind ingredient)
     cost = price $ goodsField ingredient
 
 -- button doesnt do anything as of right now, its just drawn.
@@ -149,11 +152,20 @@ debugLines phase gameData =
   , "currentDough: " ++ "some dough" -- fix this to actually display the dough!
   ]
   where
-    foodEntry (food, count) = englishName (foodKind food) ++ " x" ++ show count
+    language = gameData.language
+    foodEntry (food, count) = foodName language (foodKind food) ++ " x" ++ show count
     stockEntry (ingredient, count) =
-      englishName (ingredientKind ingredient) ++ " x" ++ show count ++ " " ++ statsText ingredient
+      ingredientName language (ingredientKind ingredient)
+        ++ " x"
+        ++ show count
+        ++ " "
+        ++ statsText ingredient
     ingredientEntry (ingredient, count) =
-      englishName (ingredientKind ingredient) ++ " x" ++ show count ++ " " ++ statsText ingredient
+      ingredientName language (ingredientKind ingredient)
+        ++ " x"
+        ++ show count
+        ++ " "
+        ++ statsText ingredient
 
     statsText :: Ingredient -> String
     statsText ingredient =
