@@ -6,9 +6,9 @@
 .idea
 .stack-work/
 .vscode/
+bin/
 dist-newstyle/
 dist/
 flake.lock
-stack.yaml.lock
 result*
-bin/
+stack.yaml.lock
