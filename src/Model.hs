@@ -55,23 +55,34 @@ data StatKey
 data Ingredient = Ingredient
   { goodsField :: GoodsField
   , ingredientKind :: IngredientKind
-  , stats :: Map StatKey Double
+  , ingredientStats :: Map StatKey Double
   }
-  deriving (Eq, Ord)
+  deriving (Eq, Ord, Show)
 
 data Dough = Dough
   { doughIngredients :: Map Ingredient Double
   , doughStats :: Map StatKey Double
   }
+  deriving (Eq, Ord, Show)
 
 emptyDough :: Dough
 emptyDough = Dough Map.empty Map.empty
 
 addIngredient :: Ingredient -> Double -> Dough -> Dough
-addIngredient _ _ dough = dough -- ToDo: adding Ingredients should actually change the Dough
+addIngredient ing amount dough =
+  dough
+    { doughIngredients = Map.insertWith (+) ing amount (doughIngredients dough)
+    , doughStats = Map.unionWith (+) (doughStats dough) scaledStats
+    }
+    where
+      scaledStats = Map.map (* amount) (ingredientStats ing)
 
 useWhisk :: Double -> Dough -> Dough
-useWhisk _ dough = dough -- ToDo: actually write Tool Function which adds stats under conditions
+useWhisk minutes dough =
+  dough { doughStats = Map.insertWith (+) Aeration aerationGain (doughStats dough) }
+  where
+    isBlocked = Map.member flour (doughIngredients dough)
+    aerationGain = if isBlocked then 0 else max 1 (minutes * 0.2)
 
 bake :: Dough -> Food
 bake dough = (classify (doughStats dough))
@@ -89,7 +100,7 @@ data GoodsField = GoodsField
   { asset :: FilePath
   , price :: Double
   }
-  deriving (Eq, Ord)
+  deriving (Eq, Ord, Show)
 
 data GameState
   = TitleScreen
@@ -116,7 +127,7 @@ data Language
 data IngredientKind
   = Flour
   | Milk
-  deriving (Eq, Ord)
+  deriving (Eq, Ord, Show)
 
 data FoodKind
   = Cake
@@ -128,11 +139,11 @@ flour =
   Ingredient
     { goodsField =
         GoodsField
-          { asset = undefined
+          { asset = ""
           , price = 1
           }
     , ingredientKind = Flour
-    , stats = [(Weight, 1), (GlutenStrength, 0)]
+    , ingredientStats = [(Weight, 1), (GlutenStrength, 0)]
     }
 
 milk :: Ingredient
@@ -140,11 +151,11 @@ milk =
   Ingredient
     { goodsField =
         GoodsField
-          { asset = undefined
+          { asset = ""
           , price = 2
           }
     , ingredientKind = Milk
-    , stats = [(Weight, 1)]
+    , ingredientStats = [(Weight, 1)]
     }
 
 cake :: Food

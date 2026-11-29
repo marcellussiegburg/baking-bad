@@ -114,9 +114,10 @@ debugLines phase gameData =
     ingredientEntry (ingredient, amount) =
       name (ingredientKind ingredient) ++ " (" ++ show amount ++ ") " ++ statsText ingredient
 
+    statsText :: Ingredient -> String
     statsText ingredient =
       "{"
-        ++ intercalate ", " (map statEntry $ Map.toList ingredient.stats)
+        ++ intercalate ", " (map statEntry $ Map.toList (ingredientStats ingredient))
         ++ "}"
     statEntry (key, value) = show key ++ ": " ++ show value
 
