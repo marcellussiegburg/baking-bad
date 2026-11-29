@@ -12,7 +12,6 @@ module Model (
   Ingredient (..),
   Food (..),
   GoodsField (..),
-  Language (..),
   burnedMess,
   cake,
   flour,
@@ -23,14 +22,15 @@ module Model (
   bake,
   useWhisk,
 
-  -- * Translation (move/delete)
-  Translatable (..),
 ) where
 
 import Data.Map (Map)
 import Graphics.Gloss.Data.Picture (Picture)
 
 import Data.Map qualified as Map
+
+import Data.Language (StringId)
+import Data.Language.English
 
 import Sound (SoundAsset)
 import Sprite (SpriteAsset)
@@ -41,6 +41,7 @@ initialGameState sprite playSound =
     $ GameData
       { funds = 20
       , inventory = []
+      , language = english
       , playSound = playSound
       , sprite = sprite
       , stockedIngredients = []
@@ -118,6 +119,7 @@ data GameState
 data GameData = GameData
   { funds :: Double
   , inventory :: Map Food Int
+  , language :: StringId -> String
   , playSound :: SoundAsset -> IO ()
   , sprite :: SpriteAsset -> Picture
   , stockedIngredients :: Map Ingredient Double
@@ -126,12 +128,6 @@ data GameData = GameData
   , frameCounter :: Int
   , showDebug :: Bool
   }
-
-data Language
-  = German
-  | English
-  | Swedish
-  deriving (Eq, Ord)
 
 data IngredientKind
   = Flour
@@ -190,22 +186,3 @@ burnedMess =
     , foodKind = Charred
     , stats = []
     }
-
-class Translatable a where
-  translate :: a -> Map Language String
-
-instance Translatable IngredientKind where
-  translate Flour = [(German, "Mehl"), (English, "Flour"), (Swedish, "Mjöl")]
-  translate Milk = [(German, "Milch"), (English, "Milk"), (Swedish, "Mjölk")]
-
-instance Translatable FoodKind where
-  translate Charred =
-    [ (German, "verbrannt")
-    , (English, "charred")
-    , (Swedish, "svartbränd")
-    ]
-  translate Cake =
-    [ (German, "Kuchen")
-    , (English, "Cake")
-    , (Swedish, "Tårta")
-    ]

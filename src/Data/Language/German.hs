@@ -5,4 +5,8 @@ module Data.Language.German (
 import Data.Language
 
 german :: StringId -> String
-german = \case {}
+german = \case
+  Cake -> "Kuchen"
+  Charred -> "verbrannt"
+  Flour -> "Mehl"
+  Milk -> "Milch"

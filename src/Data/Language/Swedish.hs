@@ -5,4 +5,8 @@ module Data.Language.Swedish (
 import Data.Language
 
 swedish :: StringId -> String
-swedish = \case {}
+swedish = \case
+  Cake -> "Tårta"
+  Charred -> "svartbränd"
+  Flour -> "Mjöl"
+  Milk -> "Mjölk"

@@ -22,11 +22,11 @@ import Model (
   GameState (..),
   GoodsField (..),
   Ingredient (..),
-  Language (..),
-  Translatable (..),
   flour,
   milk,
  )
+
+import Data.Language (StringId)
 
 -- Graphics
 windowWidth :: Int
@@ -81,7 +81,7 @@ inventoryIcon (_food, count) =
 renderer :: GameState -> Picture
 renderer TitleScreen = Blank
 renderer (Bakery gameData) = gameScreen "Baking" gameData
-renderer (Market gameData) = Pictures [marketScreen, gameScreen "Market" gameData]
+renderer (Market gameData) = Pictures [marketScreen (gameDate.language), gameScreen "Market" gameData]
 renderer (Selling gameData) = gameScreen "Selling" gameData
 
 gameScreen :: String -> GameData -> Picture
@@ -94,21 +94,21 @@ gameScreen phase gameData =
     ]
 
 -- marketscreen listing the ingredients for sale
-marketScreen :: Picture
-marketScreen =
+marketScreen :: (StringId -> String) -> Picture
+marketScreen language =
   Pictures
     $ [ Translate 0 (-20) $ Color (greyN 0.2) $ rectangleSolid 700 560
       , Translate 0 (-20) $ Color white $ rectangleWire 700 560
       , Translate (-320) 210 $ Scale 0.3 0.3 $ Color white $ Text "Marketplace"
       , Color white $ Line [(-330, 195), (330, 195)]
       ]
-      ++ zipWith marketRow [0 ..] marketIngredients
+      ++ zipWith (marketRow language) [0 ..] marketIngredients
 
 marketIngredients :: [Ingredient]
 marketIngredients = [flour, milk]
 
-marketRow :: Int -> Ingredient -> Picture
-marketRow i ingredient =
+marketRow :: (StringId -> String) -> Int -> Ingredient -> Picture
+marketRow language i ingredient =
   Pictures
     [ Translate (-290) y $ Color orange $ rectangleSolid 40 40
     , Translate (-250) (y - 10) $ Scale 0.2 0.2 $ Color white $ Text name
@@ -133,12 +133,6 @@ buyButton =
 haskellPurple, nixLightBlue :: Color
 haskellPurple = makeColorI 94 80 134 255 -- #5E5086
 nixLightBlue = makeColorI 126 186 228 255 -- #7EBAE4
-
--- using englishName as a placeholder, can be replaced with language settings once that is
--- added
-
-englishName :: Translatable a => a -> String
-englishName x = Map.findWithDefault "?" English $ translate x
 
 -- Everything in the game data, one line per field.
 debugLines :: String -> GameData -> [String]
