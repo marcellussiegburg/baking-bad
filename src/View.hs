@@ -85,9 +85,31 @@ inventoryIcon (_food, count) =
     , Translate 18 (-6) $ Scale 0.12 0.12 $ Color white $ Text $ "x" ++ show count
     ]
 
-bakingScreen :: GameData -> Picture
-bakingScreen gameData = drawSprite gameData Bowl (-60, -40) 260
+-- colors
+wallColor, counterAccentColor, counterColor, woodColor :: Color
+wallColor = makeColorI 205 205 205 255
+counterAccentColor = makeColorI 200 190 170 255
+counterColor = makeColorI 150 110 70 255
+woodColor = makeColorI 110 72 40 255
 
+-- kitchen table
+tableTop, tableHeight, tableBottom :: Float
+tableTop = -100
+tableHeight = 160
+tableBottom = tableTop - tableHeight
+
+box :: Color -> (Float, Float) -> (Float, Float) -> Picture
+box c (x, y) (w, h) = Translate x y $ Color c $ rectangleSolid w h
+
+bakingScreen :: GameData -> Picture
+bakingScreen gameData =
+  Pictures
+    [ box wallColor (0, -20) (1280, 680)
+    , box counterAccentColor (0, (tableBottom - 360) / 2) (1280, tableBottom + 360)
+    , box counterColor (0, tableTop - tableHeight / 2) (1280, tableHeight)
+    , box woodColor (0, tableBottom) (1280, 16)
+    , drawSprite gameData Bowl (-60, tableTop + 60) 260
+    ]
 renderer :: GameState -> Picture
 renderer TitleScreen = Blank
 renderer (Bakery gameData) = Pictures [bakingScreen gameData, gameScreen "Baking" gameData]
