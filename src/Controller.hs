@@ -21,8 +21,8 @@ import Graphics.Gloss.Interface.IO.Game (
   MouseButton (..),
   SpecialKey (..),
  )
-import Layout (calendarArea, isInside, marketCloseArea, shelfAreas)
 
+import Layout (calendarArea, isInside, marketCloseArea, shelfAreas)
 import Model (
   Food (..),
   GameData (..),

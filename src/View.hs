@@ -16,10 +16,10 @@ import Graphics.Gloss (
   red,
   white,
  )
-import Layout
 
 import Data.Map qualified as Map
 
+import Layout
 import Model (
   Food (foodKind),
   GameData (..),
