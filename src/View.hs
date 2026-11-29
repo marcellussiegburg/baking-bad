@@ -182,11 +182,17 @@ renderer (Bakery gameData) =
     ]
 renderer (Market gameData) =
   Pictures
-    [ marketScreen gameData
-    , closeButton marketCloseArea
+    [ bakingScreen gameData
+    , marketScreen gameData
     , gameScreen T.Buying gameData
+    , closeButton marketCloseArea
     ]
-renderer (Selling gameData) = gameScreen T.Selling gameData
+renderer (Selling gameData) =
+  Pictures
+    [ bakingScreen gameData
+    , sellingScreen gameData
+    , gameScreen T.Selling gameData
+    ]
 
 gameScreen :: T.StringId -> GameData -> Picture
 gameScreen phaseId gameData =
@@ -327,9 +333,9 @@ sellingScreen gameData =
   Pictures
     [ menuBackground
     , menuBorder
+    , closeButton marketCloseArea
     , menuHeading gameData.translate T.Selling
     , sellingRows gameData
-    , closeButton marketCloseArea
     ]
 
 debugLines :: String -> GameData -> [String]
