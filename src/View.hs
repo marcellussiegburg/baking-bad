@@ -1,3 +1,5 @@
+{-# LANGUAGE OverloadedRecordDot #-}
+
 module View where
 
 import Data.List (intercalate, sortBy)
@@ -12,22 +14,28 @@ import Graphics.Gloss (
   orange,
   rectangleSolid,
   rectangleWire,
+  red,
   white,
  )
 
 import Data.Map qualified as Map
 
+import Data.Translation (StringId (BtnBuy))
 import Model (
   Food (..),
   GameData (..),
   GameState (..),
   GoodsField (..),
   Ingredient (..),
-  Language (..),
-  Translatable (..),
   flour,
+  foodName,
+  ingredientName,
   milk,
  )
+import Sprite (SpriteAsset (..))
+
+import Data.Translation qualified as T (StringId (..))
+import Model qualified as M
 
 -- Graphics
 windowWidth :: Int
@@ -58,6 +66,12 @@ textLine row str =
 textLines :: [String] -> Picture
 textLines strs = Pictures $ zipWith textLine [0 ..] strs
 
+drawSprite :: GameData -> SpriteAsset -> (Float, Float) -> Float -> Picture
+drawSprite gameData asset (x, y) size =
+  Translate x y $ Scale s s $ sprite gameData asset
+  where
+    s = size / 512
+
 hud :: String -> GameData -> Picture
 hud phase gameData =
   Pictures
@@ -67,7 +81,7 @@ hud phase gameData =
       ]
       ++ zipWith placeIcon [0 ..] (Map.toList $ inventory gameData)
   where
-    fundsText = "Funds: " ++ show (funds gameData)
+    fundsText = gameData.translate T.Funds ++ ": " ++ show (funds gameData)
 
     placeIcon :: Int -> (Food, Int) -> Picture
     placeIcon i item = Translate (-200 + 80 * fromIntegral i) 340 $ inventoryIcon item
@@ -79,20 +93,126 @@ inventoryIcon (_food, count) =
     , Translate 18 (-6) $ Scale 0.12 0.12 $ Color white $ Text $ "x" ++ show count
     ]
 
+-- colors
+wallColor, woodColor, shadedWoodColor :: Color
+wallColor = makeColorI 205 205 205 255
+woodColor = makeColorI 150 110 70 255
+shadedWoodColor = makeColorI 110 72 40 255
+
+-- placeholder calendar
+calendar :: Picture
+calendar =
+  Pictures
+    [ box white (500, 200) (110, 130)
+    , box red (500, 253) (110, 24)
+    , box (greyN 0.85) (500, 190) (40, 40)
+    ]
+
+-- tools
+tools :: GameData -> Picture
+tools gameData = Pictures $ zipWith tool [0 ..] [(Mixer, 0), (Kneading, 0)]
+  where
+    tool :: Int -> (SpriteAsset, Float) -> Picture
+    tool i (asset, dy) = drawSprite gameData asset (x, tableTop - 20 + dy) 100
+      where
+        x = 150 + 110 * fromIntegral i
+
+-- kitchen table
+tableTop, tableHeight, tableBottom :: Float
+tableTop = -100
+tableHeight = 160
+tableBottom = tableTop - tableHeight
+
+-- shelf for ingredients
+shelf :: GameData -> Picture
+shelf gameData =
+  Pictures
+    $ [shelfBoard topY, shelfBoard bottomY]
+      ++ zipWith (ingredientIcon topY) [0 ..] top
+      ++ zipWith (ingredientIcon bottomY) [0 ..] bottom
+  where
+    topY = 195
+    bottomY = 60
+    (top, bottom) = splitAt perShelf (Map.toList (stockedIngredients gameData))
+
+    ingredientIcon :: Float -> Int -> (Ingredient, Double) -> Picture
+    ingredientIcon boardY i (ing, _amount) =
+      drawSprite gameData (ingredientSprite (ingredientKind ing)) (x, boardY + 51) 90
+      where
+        x = -500 + 70 * fromIntegral i
+
+shelfBoard :: Float -> Picture
+shelfBoard y =
+  Pictures
+    [ box woodColor (-360, y) (420, 12)
+    , box shadedWoodColor (-360, y - 8) (420, 4)
+    ]
+
+-- how many ingredients fit on shelf
+perShelf :: Int
+perShelf = 5
+
+-- mapping ingredients to sprites
+ingredientSprite :: M.IngredientKind -> SpriteAsset
+ingredientSprite M.Flour = Flour
+ingredientSprite M.Milk = Milk
+
+box :: Color -> (Float, Float) -> (Float, Float) -> Picture
+box c (x, y) (w, h) = Translate x y $ Color c $ rectangleSolid w h
+
+bakingScreen :: GameData -> Picture
+bakingScreen gameData =
+  Pictures
+    [ box wallColor (0, -20) (1280, 680)
+    , calendar
+    , shelf gameData
+    , box woodColor (0, tableTop - tableHeight / 2) (1280, tableHeight)
+    , box shadedWoodColor (0, tableBottom) (1280, 16)
+    , tools gameData
+    , drawSprite gameData Bowl (-60, tableTop + 60) 260
+    ]
+
 renderer :: GameState -> Picture
 renderer TitleScreen = Blank
-renderer (Bakery gameData) = gameScreen "Baking" gameData
-renderer (Market gameData) = Pictures [marketScreen, gameScreen "Market" gameData]
-renderer (Selling gameData) = Pictures [sellingScreen gameData, gameScreen "Selling" gameData]
+renderer (Bakery gameData) =
+  Pictures
+    [ bakingScreen gameData
+    , gameScreen T.Baking gameData
+    ]
+renderer (Market gameData) =
+  Pictures
+    [ marketScreen gameData
+    , gameScreen T.Buying gameData
+    ]
+renderer (Selling gameData) = gameScreen T.Selling gameData
 
-gameScreen :: String -> GameData -> Picture
-gameScreen phase gameData =
+gameScreen :: T.StringId -> GameData -> Picture
+gameScreen phaseId gameData =
   Pictures
     [ hud phase gameData
     , if showDebug gameData
         then Translate (-630) 300 $ textLines $ debugLines phase gameData
         else Blank
+    , -- Offset from cursor tip
+      Translate (-40) (-50)
+        $ uncurry Translate (mousePosition gameData)
+        $ Scale 0.2 0.2
+        $ Color (greyN 0.2)
+        $ Text selectInfo
     ]
+  where
+    phase = gameData.translate phaseId
+    selectInfo =
+      intercalate ", "
+        $ map
+          ( \(i, a) ->
+              ingredientName gameData.translate (ingredientKind i)
+                ++ " ("
+                ++ show a
+                ++ ")"
+          )
+        $ Map.toList
+        $ selectedIngredients gameData
 
 menuBackground :: Picture
 menuBackground = Translate 0 (-20) $ Color (greyN 0.2) $ rectangleSolid 700 560
@@ -100,20 +220,25 @@ menuBackground = Translate 0 (-20) $ Color (greyN 0.2) $ rectangleSolid 700 560
 menuBorder :: Picture
 menuBorder = Translate 0 (-20) $ Color white $ rectangleWire 700 560
 
-menuHeading :: String -> Picture
-menuHeading caption =
+menuHeading :: (T.StringId -> String) -> T.StringId -> Picture
+menuHeading translate caption =
   Pictures
-    [ Translate (-320) 210 $ Scale 0.3 0.3 $ Color white $ Text caption
+    [ Translate (-320) 210 $ Scale 0.3 0.3 $ Color white $ Text $ translate caption
     , Color white $ Line [(-330, 195), (330, 195)]
     ]
 
-button :: String -> Picture
-button caption =
+button :: T.StringId -> (T.StringId -> String) -> Picture
+button label translate =
   Pictures
     [ Color haskellPurple $ rectangleSolid 120 40
     , Color nixLightBlue $ rectangleWire 120 40
-    , Translate (-19) (-9) $ Scale 0.18 0.18 $ Color white $ Text caption
+    , Translate (-19) (-9) $ Scale 0.18 0.18 $ Color white $ Text $ translate label
     ]
+
+-- haskell and nix color theme
+haskellPurple, nixLightBlue :: Color
+haskellPurple = makeColorI 94 80 134 255 -- #5E5086
+nixLightBlue = makeColorI 126 186 228 255 -- #7EBAE4
 
 ingredientPlaceholder :: Float -> Picture
 ingredientPlaceholder y = Translate (-290) y $ Color orange $ rectangleSolid 40 40
@@ -133,73 +258,63 @@ marketIngredients :: [Ingredient]
 marketIngredients = [flour, milk]
 
 -- marketscreen listing the ingredients for sale
-marketScreen :: Picture
-marketScreen =
+marketScreen :: GameData -> Picture
+marketScreen gameData =
   Pictures
     $ [ menuBackground
       , menuBorder
-      , menuHeading "Marketplace"
+      , menuHeading gameData.translate T.Marketplace
       ]
-      ++ zipWith marketRow [0 ..] marketIngredients
+      ++ zipWith (marketRow gameData) [0 ..] marketIngredients
 
-marketRow :: Int -> Ingredient -> Picture
-marketRow i ingredient =
+marketRow :: GameData -> Int -> Ingredient -> Picture
+marketRow gameData i ingredient =
   Pictures
     [ ingredientPlaceholder y
     , Translate (-250) (y - 10) $ Scale 0.2 0.2 $ Color white $ Text name
     , Translate (-20) (y - 10) $ Scale 0.2 0.2 $ Color white $ Text $ show cost
-    , Translate 230 y buyButton
+    , Translate 230 y $ buyButton gameData.translate
     ]
   where
     y = 140 - 70 * fromIntegral i
-    name = englishName $ ingredientKind ingredient
-    cost = price $ ingredientGoodsField ingredient
+    name = ingredientName gameData.translate (ingredientKind ingredient)
+    cost = price $ ingredient.goodsField
 
-buyButton :: Picture
-buyButton = button "Buy"
+sellButton :: (T.StringId -> String) -> Picture
+sellButton = button T.BtnSell
 
-sellButton :: Picture
-sellButton = button "Sell"
+buyButton :: (T.StringId -> String) -> Picture
+buyButton = button BtnBuy
 
+-- button doesn't do anything as of right now, its just drawn.
 sellingRow :: GameData -> Int -> Food -> Picture
 sellingRow gameData index food =
   Pictures
     [ Translate (-290) y $ asIcon gameData food
     , Translate (-250) (y - 10) $ Scale 0.2 0.2 $ Color white $ Text name
     , Translate (-20) (y - 10) $ Scale 0.2 0.2 $ Color white $ Text $ show cost
-    , Translate 230 y sellButton
+    , Translate 230 y $ sellButton gameData.translate
     ]
   where
     y = 140 - 70 * fromIntegral index
-    name = englishName $ foodKind food
+    name = foodName gameData.translate food.foodKind
     cost = price $ foodGoodsField food
 
-sellingRows :: GameData -> Map.Map Food Int -> Picture
-sellingRows gameData inventory = Pictures $ zipWith (sellingRow gameData) [0 ..] sortedFoods
+sellingRows :: GameData -> Picture
+sellingRows gameData =
+  Pictures $ zipWith (sellingRow gameData) [0 ..] sortedFoods
   where
-    sortedFoods = map fst $ sortBy (comparing snd) (Map.toList inventory)
+    sortedFoods = map fst $ sortBy (comparing snd) (Map.toList gameData.inventory)
 
 sellingScreen :: GameData -> Picture
 sellingScreen gameData =
   Pictures
     [ menuBackground
     , menuBorder
-    , menuHeading "Selling"
-    , sellingRows gameData (inventory gameData)
+    , menuHeading gameData.translate T.Selling
+    , sellingRows gameData
     ]
 
--- haskell and nix color theme
-haskellPurple, nixLightBlue :: Color
-haskellPurple = makeColorI 94 80 134 255 -- #5E5086
-nixLightBlue = makeColorI 126 186 228 255 -- #7EBAE4
-
--- using englishName as a placeholder, can be replaced with language settings once that is
--- added
-
-englishName :: Translatable a => a -> String
-englishName x = Map.findWithDefault "?" English $ translate x
-
--- Everything in the game data, one line per field.
 debugLines :: String -> GameData -> [String]
 debugLines phase gameData =
   [ "DEBUG (F1)"
@@ -214,11 +329,20 @@ debugLines phase gameData =
   , "currentDough: " ++ "some dough" -- fix this to actually display the dough!
   ]
   where
-    foodEntry (food, count) = englishName (foodKind food) ++ " x" ++ show count
+    translate = gameData.translate
+    foodEntry (food, count) = foodName translate (foodKind food) ++ " x" ++ show count
     stockEntry (ingredient, count) =
-      englishName (ingredientKind ingredient) ++ " x" ++ show count ++ " " ++ statsText ingredient
+      ingredientName translate (ingredientKind ingredient)
+        ++ " x"
+        ++ show count
+        ++ " "
+        ++ statsText ingredient
     ingredientEntry (ingredient, count) =
-      englishName (ingredientKind ingredient) ++ " x" ++ show count ++ " " ++ statsText ingredient
+      ingredientName translate (ingredientKind ingredient)
+        ++ " x"
+        ++ show count
+        ++ " "
+        ++ statsText ingredient
 
     statsText :: Ingredient -> String
     statsText ingredient =

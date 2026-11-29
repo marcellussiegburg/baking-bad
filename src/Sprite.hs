@@ -11,7 +11,7 @@ import System.FilePath ((<.>), (</>))
 import Paths_baking_bad
 
 data SpriteAsset
-  = Asbest
+  = Asbestos
   | Baguette
   | Banana
   | Bowl
@@ -27,6 +27,7 @@ data SpriteAsset
   | Egg
   | Flour
   | Heat
+  | Kneading
   | Milk
   | Mix
   | Mixer
@@ -50,7 +51,7 @@ initialiseSprites = do
         try (loadBMP path) >>= \case
           Left (_ :: SomeException) -> error $ "Sprite " ++ path ++ " does not exist"
           Right x -> pure x
-  asbest <- picFrom "asbestos"
+  asbestos <- picFrom "asbestos"
   baguette <- picFrom "baguette"
   banana <- picFrom "banana"
   bowl <- picFrom "bowl"
@@ -66,6 +67,7 @@ initialiseSprites = do
   egg <- picFrom "egg"
   flour <- picFrom "flour"
   heat <- picFrom "heat"
+  kneading <- picFrom "kneading"
   milk <- picFrom "milk"
   mix <- picFrom "mix"
   mixer <- picFrom "mixer"
@@ -77,7 +79,7 @@ initialiseSprites = do
   working <- picFrom "working"
   yeast <- picFrom "yeast"
   pure $ \case
-    Asbest -> asbest
+    Asbestos -> asbestos
     Baguette -> baguette
     Banana -> banana
     Bowl -> bowl
@@ -93,6 +95,7 @@ initialiseSprites = do
     Egg -> egg
     Flour -> flour
     Heat -> heat
+    Kneading -> kneading
     Milk -> milk
     Mix -> mix
     Mixer -> mixer

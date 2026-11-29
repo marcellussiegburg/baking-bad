@@ -34,6 +34,16 @@ import Model (
 inputHandler :: Event -> GameState -> GameState
 inputHandler (EventKey (SpecialKey KeyF1) Down _ _) state =
   modifyGameData (\d -> d {showDebug = not $ showDebug d}) state
+inputHandler (EventMotion mousePos) (Bakery state) =
+  Bakery $ state {mousePosition = mousePos}
+inputHandler (EventKey (SpecialKey KeyF2) Down _ _) state =
+  switchState (const TitleScreen) state
+inputHandler (EventKey (SpecialKey KeyF3) Down _ _) state =
+  switchState Bakery state
+inputHandler (EventKey (SpecialKey KeyF4) Down _ _) state =
+  switchState Market state
+inputHandler (EventKey (SpecialKey KeyF5) Down _ _) state =
+  switchState Selling state
 inputHandler (EventKey (Char 's') _ _ _) (Selling state) = Selling $ case keys (inventory state) of
   (food : _) -> sell state food
   [] -> state
@@ -56,6 +66,13 @@ modifyGameData _ TitleScreen = TitleScreen
 modifyGameData f (Bakery d) = Bakery $ f d
 modifyGameData f (Market d) = Market $ f d
 modifyGameData f (Selling d) = Selling $ f d
+
+-- TODO: GameState can't get back out of TitleScreen, because the GameData gets lost there
+switchState :: (GameData -> GameState) -> GameState -> GameState
+switchState _ TitleScreen = TitleScreen
+switchState s (Bakery d) = s d
+switchState s (Market d) = s d
+switchState s (Selling d) = s d
 
 iterator :: Float -> GameState -> IO GameState
 iterator _deltaTime TitleScreen = pure TitleScreen

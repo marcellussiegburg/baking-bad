@@ -8,9 +8,12 @@ src=${1:?usage: convert-sprites.sh <svg-dir> <bmp-dir>}
 out=${2:?usage: convert-sprites.sh <svg-dir> <bmp-dir>}
 
 # ImageMagick 7 is `magick`, older distro packages only ship `convert`.
-if command -v magick >/dev/null 2>&1; then im=magick
-elif command -v convert >/dev/null 2>&1; then im=convert
-else im=''
+if command -v magick >/dev/null 2>&1; then
+  im=magick
+elif command -v convert >/dev/null 2>&1; then
+  im=convert
+else
+  im=''
 fi
 
 mkdir -p "$out"

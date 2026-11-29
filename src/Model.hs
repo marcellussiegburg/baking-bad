@@ -10,9 +10,9 @@ module Model (
   -- * Specific Game Data
   StatKey (..),
   Ingredient (..),
+  IngredientKind (..),
   Food (..),
   GoodsField (..),
-  Language (..),
   burnedMess,
   cake,
   flour,
@@ -22,9 +22,8 @@ module Model (
   addIngredient,
   bake,
   useWhisk,
-
-  -- * Translation (move/delete)
-  Translatable (..),
+  ingredientName,
+  foodName,
 ) where
 
 import Data.Map (Map)
@@ -32,23 +31,29 @@ import Graphics.Gloss.Data.Picture (Picture)
 
 import Data.Map qualified as Map
 
+-- import Data.Translation.English
+import Data.Translation.German
+-- import Data.Translation.Swedish
 import Sound (SoundAsset)
 import Sprite (SpriteAsset)
 
+import Data.Translation qualified as T
 import Sprite qualified
 
 initialGameState :: (SpriteAsset -> Picture) -> (SoundAsset -> IO ()) -> GameState
 initialGameState sprite playSound =
-  Selling
+  Bakery
     $ GameData
       { funds = 20
-      , inventory = [(cake, 2), (burnedMess, 1)] -- Temporary / Debug!!!
+      , inventory = []
+      , translate = german
       , playSound = playSound
       , sprite = sprite
-      , stockedIngredients = []
+      , stockedIngredients = [(flour, 500), (milk, 1000)]
       , selectedIngredients = []
       , currentDough = emptyDough
       , frameCounter = 0
+      , mousePosition = (0, 0)
       , showDebug = False
       }
 
@@ -72,6 +77,11 @@ data Dough = Dough
   , doughStats :: Map StatKey Double
   }
   deriving (Eq, Ord, Show)
+
+ingredientName :: (T.StringId -> String) -> IngredientKind -> String
+ingredientName translate = \case
+  Flour -> translate T.Flour
+  Milk -> translate T.Milk
 
 emptyDough :: Dough
 emptyDough = Dough Map.empty Map.empty
@@ -105,6 +115,11 @@ data Food = Food
   }
   deriving (Eq, Ord, Show)
 
+foodName :: (T.StringId -> String) -> FoodKind -> String
+foodName translate = \case
+  Cake -> translate T.Cake
+  Charred -> translate T.Charred
+
 data GoodsField = GoodsField
   { asset :: SpriteAsset
   , price :: Double
@@ -120,20 +135,16 @@ data GameState
 data GameData = GameData
   { funds :: Double
   , inventory :: Map Food Int
+  , translate :: T.StringId -> String
   , playSound :: SoundAsset -> IO ()
   , sprite :: SpriteAsset -> Picture
   , stockedIngredients :: Map Ingredient Double
   , selectedIngredients :: Map Ingredient Double
   , currentDough :: Dough
   , frameCounter :: Int
+  , mousePosition :: (Float, Float)
   , showDebug :: Bool
   }
-
-data Language
-  = German
-  | English
-  | Swedish
-  deriving (Eq, Ord)
 
 data IngredientKind
   = Flour
@@ -192,50 +203,3 @@ burnedMess =
     , foodKind = Charred
     , stats = []
     }
-
-class Translatable a where
-  translate :: a -> Map Language String
-
-instance Translatable IngredientKind where
-  translate Flour = [(German, "Mehl"), (English, "Flour"), (Swedish, "Mjöl")]
-  translate Milk = [(German, "Milch"), (English, "Milk"), (Swedish, "Mjölk")]
-
-instance Translatable FoodKind where
-  translate Charred =
-    [ (German, "verbrannt")
-    , (English, "charred")
-    , (Swedish, "svartbränd")
-    ]
-  translate Cake =
-    [ (German, "Kuchen")
-    , (English, "Cake")
-    , (Swedish, "Tårta")
-    ]
-
-data UiText
-  = Marketplace
-  | SalesCounter
-  | BtnBuy
-  | BtnSell
-
-instance Translatable UiText where
-  translate Marketplace =
-    [ (German, "Marketplatz")
-    , (English, "Marketplace")
-    , (Swedish, "Marknad")
-    ]
-  translate SalesCounter =
-    [ (German, "Verkaufstheke")
-    , (English, "Counter")
-    , (Swedish, "Försäljingsdisk")
-    ]
-  translate BtnBuy =
-    [ (German, "Kaufen")
-    , (English, "Buy")
-    , (Swedish, "Köp")
-    ]
-  translate BtnSell =
-    [ (German, "Verkaufen")
-    , (English, "Sell")
-    , (Swedish, "Sälj")
-    ]
