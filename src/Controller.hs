@@ -79,12 +79,13 @@ iterator _deltaTime (Selling state) = do
       }
 
 buyIngredient :: GameData -> Ingredient -> Double -> GameData
-buyIngredient state@GameData{..} ingredient amount
+buyIngredient state@GameData {..} ingredient amount
   | funds < amount * price ingredient.goodsField = state
-  | otherwise = state
-    { funds = funds - amount
-    , stockedIngredients = insertWith (+) ingredient amount stockedIngredients
-    }
+  | otherwise =
+      state
+        { funds = funds - amount
+        , stockedIngredients = insertWith (+) ingredient amount stockedIngredients
+        }
 
 sell :: GameData -> Food -> GameData
 sell gameData food =
