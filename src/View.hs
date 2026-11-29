@@ -29,6 +29,8 @@ import Model (
  )
 import Sprite (SpriteAsset (..))
 
+import Model qualified as M
+
 -- Graphics
 windowWidth :: Int
 windowWidth = 1280
@@ -93,10 +95,10 @@ shadedWoodColor = makeColorI 110 72 40 255
 
 -- tools
 tools :: GameData -> Picture
-tools gameData = Pictures $ zipWith tool [0 ..] [(Mixer, 0), (Roller, -15)]
+tools gameData = Pictures $ zipWith tool [0 ..] [(Mixer, 0), (Roller, -20)]
   where
     tool :: Int -> (SpriteAsset, Float) -> Picture
-    tool i (asset, dy) = drawSprite gameData asset (x, tableTop - 20 + dy) 80
+    tool i (asset, dy) = drawSprite gameData asset (x, tableTop - 20 + dy) 100
       where
         x = 150 + 110 * fromIntegral i
 
@@ -107,12 +109,24 @@ tableHeight = 160
 tableBottom = tableTop - tableHeight
 
 -- shelf for ingredients
-shelf :: Picture
-shelf =
+shelf :: GameData -> Picture
+shelf gameData =
   Pictures
-    [ box woodColor (-360, 195) (420, 12)
-    , box shadedWoodColor (-360, 187) (420, 4)
-    ]
+    $ [ box woodColor (-360, 195) (420, 12)
+      , box shadedWoodColor (-360, 187) (420, 4)
+      ]
+      ++ zipWith ingredientIcon [0 ..] (Map.toList (stockedIngredients gameData))
+  where
+    ingredientIcon :: Int -> (Ingredient, Double) -> Picture
+    ingredientIcon i (ing, _amount) =
+      drawSprite gameData (ingredientSprite (ingredientKind ing)) (x, 246) 90
+      where
+        x = -500 + 70 * fromIntegral i
+
+-- mapping ingredients to sprites
+ingredientSprite :: M.IngredientKind -> SpriteAsset
+ingredientSprite M.Flour = Flour
+ingredientSprite M.Milk = Milk
 
 box :: Color -> (Float, Float) -> (Float, Float) -> Picture
 box c (x, y) (w, h) = Translate x y $ Color c $ rectangleSolid w h
@@ -121,7 +135,7 @@ bakingScreen :: GameData -> Picture
 bakingScreen gameData =
   Pictures
     [ box wallColor (0, -20) (1280, 680)
-    , shelf
+    , shelf gameData
     , box woodColor (0, tableTop - tableHeight / 2) (1280, tableHeight)
     , box shadedWoodColor (0, tableBottom) (1280, 16)
     , tools gameData

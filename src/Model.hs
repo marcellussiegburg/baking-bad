@@ -10,6 +10,7 @@ module Model (
   -- * Specific Game Data
   StatKey (..),
   Ingredient (..),
+  IngredientKind (..),
   Food (..),
   GoodsField (..),
   Language (..),
@@ -43,7 +44,7 @@ initialGameState sprite playSound =
       , inventory = []
       , playSound = playSound
       , sprite = sprite
-      , stockedIngredients = []
+      , stockedIngredients = [(flour, 500), (milk, 1000)]
       , selectedIngredients = []
       , currentDough = emptyDough
       , frameCounter = 0
