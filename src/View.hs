@@ -1,3 +1,5 @@
+{-# LANGUAGE OverloadedRecordDot #-}
+
 module View where
 
 import Data.List (intercalate)
@@ -16,15 +18,16 @@ import Graphics.Gloss (
 
 import Data.Map qualified as Map
 
+import Data.Translation (StringId)
 import Model (
   Food (foodKind),
   GameData (..),
   GameState (..),
   GoodsField (..),
   Ingredient (..),
-  Language (..),
-  Translatable (..),
   flour,
+  foodName,
+  ingredientName,
   milk,
  )
 
@@ -81,7 +84,7 @@ inventoryIcon (_food, count) =
 renderer :: GameState -> Picture
 renderer TitleScreen = Blank
 renderer (Bakery gameData) = gameScreen "Baking" gameData
-renderer (Market gameData) = Pictures [marketScreen, gameScreen "Market" gameData]
+renderer (Market gameData) = Pictures [marketScreen gameData.translate, gameScreen "Market" gameData]
 renderer (Selling gameData) = gameScreen "Selling" gameData
 
 gameScreen :: String -> GameData -> Picture
@@ -107,21 +110,21 @@ gameScreen phase gameData =
         $ selectedIngredients gameData
 
 -- marketscreen listing the ingredients for sale
-marketScreen :: Picture
-marketScreen =
+marketScreen :: (StringId -> String) -> Picture
+marketScreen translate =
   Pictures
     $ [ Translate 0 (-20) $ Color (greyN 0.2) $ rectangleSolid 700 560
       , Translate 0 (-20) $ Color white $ rectangleWire 700 560
       , Translate (-320) 210 $ Scale 0.3 0.3 $ Color white $ Text "Marketplace"
       , Color white $ Line [(-330, 195), (330, 195)]
       ]
-      ++ zipWith marketRow [0 ..] marketIngredients
+      ++ zipWith (marketRow translate) [0 ..] marketIngredients
 
 marketIngredients :: [Ingredient]
 marketIngredients = [flour, milk]
 
-marketRow :: Int -> Ingredient -> Picture
-marketRow i ingredient =
+marketRow :: (StringId -> String) -> Int -> Ingredient -> Picture
+marketRow translate i ingredient =
   Pictures
     [ Translate (-290) y $ Color orange $ rectangleSolid 40 40
     , Translate (-250) (y - 10) $ Scale 0.2 0.2 $ Color white $ Text name
@@ -130,7 +133,7 @@ marketRow i ingredient =
     ]
   where
     y = 140 - 70 * fromIntegral i
-    name = englishName $ ingredientKind ingredient
+    name = ingredientName translate (ingredientKind ingredient)
     cost = price $ goodsField ingredient
 
 -- button doesnt do anything as of right now, its just drawn.
@@ -147,12 +150,6 @@ haskellPurple, nixLightBlue :: Color
 haskellPurple = makeColorI 94 80 134 255 -- #5E5086
 nixLightBlue = makeColorI 126 186 228 255 -- #7EBAE4
 
--- using englishName as a placeholder, can be replaced with language settings once that is
--- added
-
-englishName :: Translatable a => a -> String
-englishName x = Map.findWithDefault "?" English $ translate x
-
 -- Everything in the game data, one line per field.
 debugLines :: String -> GameData -> [String]
 debugLines phase gameData =
@@ -168,11 +165,20 @@ debugLines phase gameData =
   , "currentDough: " ++ "some dough" -- fix this to actually display the dough!
   ]
   where
-    foodEntry (food, count) = englishName (foodKind food) ++ " x" ++ show count
+    translate = gameData.translate
+    foodEntry (food, count) = foodName translate (foodKind food) ++ " x" ++ show count
     stockEntry (ingredient, count) =
-      englishName (ingredientKind ingredient) ++ " x" ++ show count ++ " " ++ statsText ingredient
+      ingredientName translate (ingredientKind ingredient)
+        ++ " x"
+        ++ show count
+        ++ " "
+        ++ statsText ingredient
     ingredientEntry (ingredient, count) =
-      englishName (ingredientKind ingredient) ++ " x" ++ show count ++ " " ++ statsText ingredient
+      ingredientName translate (ingredientKind ingredient)
+        ++ " x"
+        ++ show count
+        ++ " "
+        ++ statsText ingredient
 
     statsText :: Ingredient -> String
     statsText ingredient =
