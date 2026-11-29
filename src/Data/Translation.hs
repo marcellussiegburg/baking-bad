@@ -7,4 +7,5 @@ data StringId
   | Milk
   | UiBaking
   | UiMarket
+  | UiMarketplace
   | UiSelling

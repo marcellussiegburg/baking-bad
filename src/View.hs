@@ -180,7 +180,7 @@ renderer (Bakery gameData) =
     ]
 renderer (Market gameData) =
   Pictures
-    [ marketScreen gameData.translate,
+    [ marketScreen gameData.translate
     , gameScreen (gameData.translate T.UiMarket) gameData
     ]
 renderer (Selling gameData) = gameScreen (gameData.translate T.UiSelling) gameData
@@ -218,7 +218,7 @@ marketScreen translate =
   Pictures
     $ [ Translate 0 (-20) $ Color (greyN 0.2) $ rectangleSolid 700 560
       , Translate 0 (-20) $ Color white $ rectangleWire 700 560
-      , Translate (-320) 210 $ Scale 0.3 0.3 $ Color white $ Text "Marketplace"
+      , Translate (-320) 210 $ Scale 0.3 0.3 $ Color white $ Text $ translate T.UiMarketplace
       , Color white $ Line [(-330, 195), (330, 195)]
       ]
       ++ zipWith (marketRow translate) [0 ..] marketIngredients
