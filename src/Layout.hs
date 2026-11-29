@@ -2,6 +2,11 @@ module Layout (
   Area (..),
   calendarArea,
   isInside,
+  shelfX,
+  shelfWidth,
+  topShelfY,
+  bottomShelfY,
+  shelfAreas,
 ) where
 
 data Area = Area
@@ -11,6 +16,23 @@ data Area = Area
 
 calendarArea :: Area
 calendarArea = Area (500, 200) (110, 130)
+
+-- shelves: board centre x, board width, and the height of each board
+shelfX, shelfWidth, topShelfY, bottomShelfY :: Float
+shelfX = -360
+shelfWidth = 420
+topShelfY = 195
+bottomShelfY = 60
+
+{- | Clickable area of one shelf board. It stops at the top of the board, where
+the ingredients stand, so it never overlaps them, and reaches a bit below the
+board so it is not too thin to click.
+-}
+shelfAreaAt :: Float -> Area
+shelfAreaAt y = Area (shelfX, y - 9) (shelfWidth, 30)
+
+shelfAreas :: [Area]
+shelfAreas = map shelfAreaAt [topShelfY, bottomShelfY]
 
 -- is the point inside the area?
 isInside :: (Float, Float) -> Area -> Bool

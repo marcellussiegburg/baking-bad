@@ -129,12 +129,10 @@ tableBottom = tableTop - tableHeight
 shelf :: GameData -> Picture
 shelf gameData =
   Pictures
-    $ [shelfBoard topY, shelfBoard bottomY]
-      ++ zipWith (ingredientIcon topY) [0 ..] top
-      ++ zipWith (ingredientIcon bottomY) [0 ..] bottom
+    $ [shelfBoard topShelfY, shelfBoard bottomShelfY]
+      ++ zipWith (ingredientIcon topShelfY) [0 ..] top
+      ++ zipWith (ingredientIcon bottomShelfY) [0 ..] bottom
   where
-    topY = 195
-    bottomY = 60
     (top, bottom) = splitAt perShelf (Map.toList (stockedIngredients gameData))
 
     ingredientIcon :: Float -> Int -> (Ingredient, Double) -> Picture
@@ -146,8 +144,8 @@ shelf gameData =
 shelfBoard :: Float -> Picture
 shelfBoard y =
   Pictures
-    [ box woodColor (-360, y) (420, 12)
-    , box shadedWoodColor (-360, y - 8) (420, 4)
+    [ box woodColor (shelfX, y) (shelfWidth, 12)
+    , box shadedWoodColor (shelfX, y - 8) (shelfWidth, 4)
     ]
 
 -- how many ingredients fit on shelf
