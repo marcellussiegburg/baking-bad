@@ -24,7 +24,7 @@ shelfWidth = 420
 topShelfY = 195
 bottomShelfY = 60
 
-{- | Clickable area of one shelf board. It stops at the top of the board, where
+{-| Clickable area of one shelf board. It stops at the top of the board, where
 the ingredients stand, so it never overlaps them, and reaches a bit below the
 board so it is not too thin to click.
 -}
