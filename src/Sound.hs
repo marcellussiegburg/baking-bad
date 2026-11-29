@@ -4,6 +4,7 @@ module Sound (
 ) where
 
 import Control.Concurrent (forkIO, threadDelay)
+import Control.Exception
 import Data.Functor (void)
 import Sound.ALUT
 import System.FilePath ((</>))
@@ -25,7 +26,13 @@ initialiseSounds :: IO (SoundAsset -> IO ())
 initialiseSounds = do
   dataDir <- getDataDir
   let
-    bufferFrom p = createBuffer (File $ dataDir </> "assets" </> "sfx" </> p)
+    bufferFrom p =
+      let
+        path = dataDir </> "sfx" </> p
+      in
+        try (createBuffer (File path)) >>= \case
+          Left (_ :: SomeException) -> error $ "Sound " ++ path ++ " could not be found"
+          Right x -> pure x
   bounce <- bufferFrom "bounce.wav"
   pure . playSound $ \case
     Bounce -> bounce
