@@ -30,11 +30,11 @@ import Graphics.Gloss.Data.Picture (Picture)
 
 import Data.Map qualified as Map
 
-import Data.Language.English
+import Data.Translation.English
 import Sound (SoundAsset)
 import Sprite (SpriteAsset)
 
-import Data.Language qualified as L
+import Data.Translation qualified as T
 
 initialGameState :: (SpriteAsset -> Picture) -> (SoundAsset -> IO ()) -> GameState
 initialGameState sprite playSound =
@@ -42,7 +42,7 @@ initialGameState sprite playSound =
     $ GameData
       { funds = 20
       , inventory = []
-      , language = english
+      , translate = english
       , playSound = playSound
       , sprite = sprite
       , stockedIngredients = []
@@ -73,10 +73,10 @@ data Dough = Dough
   }
   deriving (Eq, Ord, Show)
 
-ingredientName :: (L.StringId -> String) -> IngredientKind -> String
-ingredientName language = \case
-  Flour -> language L.Flour
-  Milk -> language L.Milk
+ingredientName :: (T.StringId -> String) -> IngredientKind -> String
+ingredientName translate = \case
+  Flour -> translate T.Flour
+  Milk -> translate T.Milk
 
 emptyDough :: Dough
 emptyDough = Dough Map.empty Map.empty
@@ -110,10 +110,10 @@ data Food = Food
   }
   deriving (Eq, Ord, Show)
 
-foodName :: (L.StringId -> String) -> FoodKind -> String
-foodName language = \case
-  Cake -> language L.Cake
-  Charred -> language L.Charred
+foodName :: (T.StringId -> String) -> FoodKind -> String
+foodName translate = \case
+  Cake -> translate T.Cake
+  Charred -> translate T.Charred
 
 data GoodsField = GoodsField
   { asset :: FilePath
@@ -130,7 +130,7 @@ data GameState
 data GameData = GameData
   { funds :: Double
   , inventory :: Map Food Int
-  , language :: L.StringId -> String
+  , translate :: T.StringId -> String
   , playSound :: SoundAsset -> IO ()
   , sprite :: SpriteAsset -> Picture
   , stockedIngredients :: Map Ingredient Double

@@ -18,7 +18,7 @@ import Graphics.Gloss (
 
 import Data.Map qualified as Map
 
-import Data.Language (StringId)
+import Data.Translation (StringId)
 import Model (
   Food (foodKind),
   GameData (..),
@@ -84,7 +84,7 @@ inventoryIcon (_food, count) =
 renderer :: GameState -> Picture
 renderer TitleScreen = Blank
 renderer (Bakery gameData) = gameScreen "Baking" gameData
-renderer (Market gameData) = Pictures [marketScreen (gameData.language), gameScreen "Market" gameData]
+renderer (Market gameData) = Pictures [marketScreen (gameData.translate), gameScreen "Market" gameData]
 renderer (Selling gameData) = gameScreen "Selling" gameData
 
 gameScreen :: String -> GameData -> Picture
@@ -98,20 +98,20 @@ gameScreen phase gameData =
 
 -- marketscreen listing the ingredients for sale
 marketScreen :: (StringId -> String) -> Picture
-marketScreen language =
+marketScreen translate =
   Pictures
     $ [ Translate 0 (-20) $ Color (greyN 0.2) $ rectangleSolid 700 560
       , Translate 0 (-20) $ Color white $ rectangleWire 700 560
       , Translate (-320) 210 $ Scale 0.3 0.3 $ Color white $ Text "Marketplace"
       , Color white $ Line [(-330, 195), (330, 195)]
       ]
-      ++ zipWith (marketRow language) [0 ..] marketIngredients
+      ++ zipWith (marketRow translate) [0 ..] marketIngredients
 
 marketIngredients :: [Ingredient]
 marketIngredients = [flour, milk]
 
 marketRow :: (StringId -> String) -> Int -> Ingredient -> Picture
-marketRow language i ingredient =
+marketRow translate i ingredient =
   Pictures
     [ Translate (-290) y $ Color orange $ rectangleSolid 40 40
     , Translate (-250) (y - 10) $ Scale 0.2 0.2 $ Color white $ Text name
@@ -120,7 +120,7 @@ marketRow language i ingredient =
     ]
   where
     y = 140 - 70 * fromIntegral i
-    name = ingredientName language (ingredientKind ingredient)
+    name = ingredientName translate (ingredientKind ingredient)
     cost = price $ goodsField ingredient
 
 -- button doesnt do anything as of right now, its just drawn.
@@ -152,16 +152,16 @@ debugLines phase gameData =
   , "currentDough: " ++ "some dough" -- fix this to actually display the dough!
   ]
   where
-    language = gameData.language
-    foodEntry (food, count) = foodName language (foodKind food) ++ " x" ++ show count
+    translate = gameData.translate
+    foodEntry (food, count) = foodName translate (foodKind food) ++ " x" ++ show count
     stockEntry (ingredient, count) =
-      ingredientName language (ingredientKind ingredient)
+      ingredientName translate (ingredientKind ingredient)
         ++ " x"
         ++ show count
         ++ " "
         ++ statsText ingredient
     ingredientEntry (ingredient, count) =
-      ingredientName language (ingredientKind ingredient)
+      ingredientName translate (ingredientKind ingredient)
         ++ " x"
         ++ show count
         ++ " "

@@ -1,8 +1,8 @@
-module Data.Language.Swedish (
+module Data.Translation.Swedish (
   swedish,
 ) where
 
-import Data.Language
+import Data.Translation
 
 swedish :: StringId -> String
 swedish = \case

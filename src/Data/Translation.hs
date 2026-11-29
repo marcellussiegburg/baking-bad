@@ -1,4 +1,4 @@
-module Data.Language where
+module Data.Translation where
 
 data StringId
   = Cake
