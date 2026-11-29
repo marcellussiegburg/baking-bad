@@ -34,6 +34,7 @@ import Data.Map qualified as Map
 
 import Sound (SoundAsset)
 import Sprite (SpriteAsset)
+
 import Sprite qualified as Sprite
 
 initialGameState :: (SpriteAsset -> Picture) -> (SoundAsset -> IO ()) -> GameState
@@ -221,20 +222,20 @@ instance Translatable UiText where
   translate Marketplace =
     [ (German, "Marketplatz")
     , (English, "Marketplace")
-    , (Swedish, "??")
+    , (Swedish, "Marknad")
     ]
   translate SalesCounter =
     [ (German, "Verkaufstheke")
     , (English, "Counter")
-    , (Swedish, "??")
+    , (Swedish, "Försäljingsdisk")
     ]
   translate BtnBuy =
     [ (German, "Kaufen")
     , (English, "Buy")
-    , (Swedish, "Köpa")
+    , (Swedish, "Köp")
     ]
   translate BtnSell =
     [ (German, "Verkaufen")
     , (English, "Sell")
-    , (Swedish, "??")
+    , (Swedish, "Sälj")
     ]

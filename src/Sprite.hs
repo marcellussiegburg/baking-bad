@@ -37,7 +37,7 @@ data SpriteAsset
   | Water
   | Working
   | Yeast
-  deriving(Eq, Ord, Show)
+  deriving (Eq, Ord, Show)
 
 initialiseSprites :: IO (SpriteAsset -> Picture)
 initialiseSprites = do
