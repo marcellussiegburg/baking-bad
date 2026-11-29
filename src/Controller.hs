@@ -35,7 +35,7 @@ inputHandler :: Event -> GameState -> GameState
 inputHandler (EventKey (SpecialKey KeyF1) Down _ _) state =
   modifyGameData (\d -> d {showDebug = not $ showDebug d}) state
 inputHandler (EventKey (SpecialKey KeyF2) Down _ _) state =
-  switchState (\_ -> TitleScreen) state
+  switchState (const TitleScreen) state
 inputHandler (EventKey (SpecialKey KeyF3) Down _ _) state =
   switchState Bakery state
 inputHandler (EventKey (SpecialKey KeyF4) Down _ _) state =
