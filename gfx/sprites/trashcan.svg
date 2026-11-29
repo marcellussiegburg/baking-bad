@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="512"
+   height="512"
+   viewBox="0 0 512 512"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.2 (ebf0e940d0, 2025-05-08)"
+   sodipodi:docname="trashcan.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="px"
+     inkscape:zoom="1.0009766"
+     inkscape:cx="119.88293"
+     inkscape:cy="150.85268"
+     inkscape:window-width="1920"
+     inkscape:window-height="1011"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="fill:#999999;stroke-width:1.57636;stroke-linecap:square"
+       id="rect1"
+       width="362.18634"
+       height="480.22479"
+       x="75.225029"
+       y="31.535248"
+       rx="13.204677" />
+    <ellipse
+       style="fill:#666666;stroke:#808080;stroke-width:9.34786;stroke-linecap:square;stroke-dasharray:none"
+       id="path1"
+       ry="39.850582"
+       rx="203.28842"
+       cy="44.524513"
+       cx="257.95764" />
+    <rect
+       style="fill:#666666;stroke:none;stroke-width:9.34786;stroke-linecap:square;stroke-dasharray:none"
+       id="rect2"
+       width="41.363895"
+       height="335.95554"
+       x="122.26385"
+       y="124.73013"
+       rx="13.204677" />
+    <rect
+       style="fill:#666666;stroke:none;stroke-width:9.34786;stroke-linecap:square;stroke-dasharray:none"
+       id="rect2-3"
+       width="41.363895"
+       height="335.95554"
+       x="346.48645"
+       y="124.73013"
+       rx="13.204677" />
+    <rect
+       style="fill:#666666;stroke:none;stroke-width:9.34786;stroke-linecap:square;stroke-dasharray:none"
+       id="rect2-1"
+       width="41.363895"
+       height="335.95554"
+       x="235.63622"
+       y="163.19354"
+       rx="13.204677" />
+  </g>
+</svg>
