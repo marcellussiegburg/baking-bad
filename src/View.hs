@@ -173,7 +173,11 @@ bakingScreen gameData =
 renderer :: GameState -> Picture
 renderer TitleScreen = Blank
 renderer (Bakery gameData) = Pictures [bakingScreen gameData, gameScreen "Baking" gameData]
-renderer (Market gameData) = Pictures [marketScreen gameData.translate, gameScreen "Market" gameData]
+renderer (Market gameData) =
+  Pictures
+    [ marketScreen gameData.translate
+    , gameScreen "Market" gameData
+    ]
 renderer (Selling gameData) = gameScreen "Selling" gameData
 
 gameScreen :: String -> GameData -> Picture
