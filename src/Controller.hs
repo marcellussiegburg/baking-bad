@@ -5,9 +5,10 @@
 module Controller (inputHandler, iterator) where
 
 import Data.Map (
+  adjust,
   delete,
   foldrWithKey,
-  insert,
+  insertWith,
   keys,
   unionWith,
   update,
@@ -25,7 +26,7 @@ import Model (
   GameData (..),
   GameState (..),
   GoodsField (..),
-  Ingredient,
+  Ingredient (..),
   addIngredient,
   emptyDough,
  )
@@ -37,6 +38,8 @@ inputHandler (EventKey (Char 's') _ _ _) (Selling state) = Selling $ case keys (
   (food : _) -> sell state food
   [] -> state
 -- dummies
+inputHandler (EventKey (Char 'z') _ _ _) (Market state) =
+  Market $ buyIngredient state undefined undefined
 inputHandler (EventKey (Char 'z') _ _ _) (Bakery state) =
   Bakery $ selectIngredient state undefined undefined
 inputHandler (EventKey (Char 'x') _ _ _) (Bakery state) =
@@ -75,6 +78,14 @@ iterator _deltaTime (Selling state) = do
       { frameCounter = frameCounter state + 1
       }
 
+buyIngredient :: GameData -> Ingredient -> Double -> GameData
+buyIngredient state@GameData{..} ingredient amount
+  | funds < amount * price ingredient.goodsField = state
+  | otherwise = state
+    { funds = funds - amount
+    , stockedIngredients = insertWith (+) ingredient amount stockedIngredients
+    }
+
 sell :: GameData -> Food -> GameData
 sell gameData food =
   gameData
@@ -92,13 +103,13 @@ selectIngredient state@GameData {..} ingredient amount = case stockedIngredients
   Just howMuch
     | howMuch < amount ->
         state
-          { stockedIngredients = insert ingredient (howMuch - amount) stockedIngredients
-          , selectedIngredients = insert ingredient amount selectedIngredients
+          { stockedIngredients = adjust (subtract amount) ingredient stockedIngredients
+          , selectedIngredients = insertWith (+) ingredient amount selectedIngredients
           }
     | otherwise ->
         state
           { stockedIngredients = delete ingredient stockedIngredients
-          , selectedIngredients = insert ingredient howMuch selectedIngredients
+          , selectedIngredients = insertWith (+) ingredient howMuch selectedIngredients
           }
 
 addSelectionToDough :: GameData -> GameData
