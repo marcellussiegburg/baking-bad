@@ -106,15 +106,145 @@
           cp ${bitmaps}/*.bmp $out/gfx/sprites/
           rm $out/baking-bad.cabal
         '';
+
+        game = hPkgs.developPackage {
+          root = preprocessedSource;
+          name = "baking-bad";
+        };
+
+        # The build output for shipping: the Haskell libraries are linked into
+        # the executable, and the GHC package db plus all .so and .a files are
+        # dropped from the output, so it is just bin/baking-bad and the data
+        # files (sprites and sounds).
+        #
+        # Not a *fully* static binary: nixpkgs only ships static archives for
+        # freeglut and libGLU, not for libGL (glvnd), libopenal or libalut, so
+        # the C libraries behind gloss and ALUT stay dynamically linked from
+        # the Nix store. A plain `gcc -static` against freeglut fails with
+        # "cannot find -lGL" for exactly that reason.
+        staticGame = pkgs.haskell.lib.justStaticExecutables game;
+
+        # A relocatable folder to hand to people without Nix: the executable,
+        # the shared libraries it needs copied out of the store and rewired to
+        # find each other through $ORIGIN, and the asset files. Run the
+        # top-level baking-bad, not bin/baking-bad.
+        #
+        # The GL driver is deliberately left to the host: libGL is glvnd, a
+        # dispatcher that dlopen()s the vendor driver, so shipping it would
+        # shadow the GPU driver. Everything else, glibc included, is bundled
+        # and started through the bundled loader, so the host C library does
+        # not have to be as new as the one this was built against.
+        bundle =
+          pkgs.runCommand "baking-bad-bundle"
+            {
+              nativeBuildInputs = [
+                pkgs.patchelf
+                pkgs.perl
+                pkgs.binutils-unwrapped
+              ];
+            }
+            ''
+              set -eu
+
+              mkdir -p $out/bin $out/lib $out/assets
+              cp ${staticGame}/bin/baking-bad $out/bin/baking-bad
+              chmod u+w $out/bin/baking-bad
+
+              # cabal installs data files into a second output; the store path of
+              # that output is baked into the binary and rewritten further down.
+              sfx=$(find ${staticGame.data} -type d -name sfx | head -1)
+              cp -rL $(dirname $sfx)/gfx $(dirname $sfx)/sfx $out/assets/
+
+              # Every store library carries a RUNPATH naming the store directories
+              # of its own dependencies, so the ELF graph can be walked without
+              # asking nix for the closure.
+              search=$(patchelf --print-rpath $out/bin/baking-bad)
+              queue=$(patchelf --print-needed $out/bin/baking-bad)
+              seen=
+              while [ -n "$queue" ]; do
+                next=
+                for soname in $queue; do
+                  case " $seen " in *" $soname "*) continue ;; esac
+                  seen="$seen $soname"
+                  case "$soname" in
+                    libGL.so* | libGLX.so* | libEGL.so* | libOpenGL.so*) continue ;;
+                  esac
+                  found=
+                  oldIFS=$IFS
+                  IFS=:
+                  for dir in $search; do
+                    if [ -e "$dir/$soname" ]; then
+                      found=$dir/$soname
+                      break
+                    fi
+                  done
+                  IFS=$oldIFS
+                  if [ -z "$found" ]; then
+                    echo "baking-bad-bundle: cannot find $soname" >&2
+                    exit 1
+                  fi
+                  cp -L "$found" $out/lib/$soname
+                  chmod u+w $out/lib/$soname
+                  case "$soname" in
+                    # the loader has to be copied verbatim, patchelf breaks it
+                    ld-linux*) ;;
+                    *) patchelf --set-rpath '$ORIGIN' $out/lib/$soname ;;
+                  esac
+                  search=$search:$(patchelf --print-rpath "$found" 2>/dev/null || true)
+                  next="$next $(patchelf --print-needed $out/lib/$soname 2>/dev/null || true)"
+                done
+                queue=$next
+              done
+
+              patchelf --set-rpath '$ORIGIN/../lib' \
+                --set-interpreter ./lib/ld-linux-x86-64.so.2 $out/bin/baking-bad
+
+              # The asset directory inside the binary is that absolute store path.
+              # Overwrite it with a path of exactly the same length padded with
+              # slashes, which POSIX collapses: GHC may keep a string literal
+              # NUL-terminated or length-prefixed, and this is safe either way.
+              baked=$(strings -a $out/bin/baking-bad | grep -m1 -- '-data/share')
+              perl -0777 -pe '
+                BEGIN { $from = shift; $to = shift; $to .= "/" x (length($from) - length($to)); }
+                s/\Q$from\E/$to/g
+              ' "$baked" assets $out/bin/baking-bad > $out/bin/baking-bad.patched
+              mv $out/bin/baking-bad.patched $out/bin/baking-bad
+              chmod +x $out/bin/baking-bad
+
+              cat > $out/baking-bad <<'EOF'
+              #!/bin/sh
+              # cd first: the binary looks for its assets relative to the working
+              # directory and for its libraries through $ORIGIN. The bundled loader
+              # is spelled out so this also works where the kernel refuses the
+              # relative PT_INTERP set on the executable.
+              cd "$(dirname "$(readlink -f "$0")")"
+              exec ./lib/ld-linux-x86-64.so.2 ./bin/baking-bad "$@"
+              EOF
+              chmod +x $out/baking-bad
+
+              cat > $out/README <<'EOF'
+              Baking Bad - portable build (x86-64 Linux)
+
+              Run ./baking-bad
+
+              Needs a GL driver on the host: libGL.so.1 is looked up in the
+              usual system places (it is glvnd, which then loads your GPU
+              driver). If your distro keeps it somewhere unusual, export
+              LD_LIBRARY_PATH first. Everything else, glibc included,
+              ships in lib/. If the window opens but the screen is blank,
+              the assets were not found: the game looks for them relative
+              to the working directory, so start it with ./baking-bad from
+              inside this folder.
+              EOF
+            '';
       in
       {
         packages = {
           inherit fourmolu;
           inherit bitmaps;
-          default = hPkgs.developPackage {
-            root = preprocessedSource;
-            name = "baking-bad";
-          };
+          inherit bundle;
+          default = game;
+          static = staticGame;
         };
 
         checks = {

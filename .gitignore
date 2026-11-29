@@ -11,3 +11,4 @@ dist/
 flake.lock
 stack.yaml.lock
 result*
+bin/
