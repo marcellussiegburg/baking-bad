@@ -21,6 +21,7 @@ library
       Controller
       Model
       Sound
+      Sprite
       View
   other-modules:
       Data.Language

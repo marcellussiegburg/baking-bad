@@ -38,6 +38,7 @@ library:
     - Controller
     - Model
     - Sound
+    - Sprite
     - View
 data-file:
   - assets/*.wav
