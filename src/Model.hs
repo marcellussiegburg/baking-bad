@@ -32,13 +32,12 @@ import Data.Map qualified as Map
 
 import Sound (SoundAsset)
 import Sprite (SpriteAsset)
+import Sprite qualified
 
 import Data.Translation qualified as T
 import Data.Translation.English
 import Data.Translation.German
 import Data.Translation.Swedish
-
-import Sprite qualified as Sprite
 
 initialGameState :: (SpriteAsset -> Picture) -> (SoundAsset -> IO ()) -> GameState
 initialGameState sprite playSound =

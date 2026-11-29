@@ -70,7 +70,7 @@ hud phase gameData =
       ]
       ++ zipWith placeIcon [0 ..] (Map.toList $ inventory gameData)
   where
-    fundsText = (gameData.translate T.Funds) ++ ": " ++ show (funds gameData)
+    fundsText = gameData.translate T.Funds ++ ": " ++ show (funds gameData)
 
     placeIcon :: Int -> (Food, Int) -> Picture
     placeIcon i item = Translate (-200 + 80 * fromIntegral i) 340 $ inventoryIcon item
@@ -111,7 +111,7 @@ gameScreen phase gameData =
       intercalate ", "
         $ map
           ( \(i, a) ->
-              ingredientName (gameData.translate) (ingredientKind i)
+              ingredientName gameData.translate (ingredientKind i)
                 ++ " ("
                 ++ show a
                 ++ ")"
