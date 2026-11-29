@@ -49,7 +49,7 @@ initialiseSprites = do
         try (loadBMP path) >>= \case
           Left (_ :: SomeException) -> error $ "Sprite " ++ path ++ " does not exist"
           Right x -> pure x
-  asbest <- picFrom "Asbest"
+  asbest <- picFrom "asbestos"
   baguette <- picFrom "baguette"
   banana <- picFrom "banana"
   bowl <- picFrom "bowl"
