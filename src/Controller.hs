@@ -81,7 +81,7 @@ addSelectionToDough state@GameData {..} =
   state
     { currentDough =
         foldrWithKey
-          (\ingredient amount dough -> addIngredient ingredient amount dough)
+          addIngredient
           currentDough
           selectedIngredients
     , selectedIngredients = []
