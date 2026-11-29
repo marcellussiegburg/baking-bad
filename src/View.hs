@@ -13,6 +13,7 @@ import Graphics.Gloss (
   orange,
   rectangleSolid,
   rectangleWire,
+  red,
   white,
  )
 
@@ -29,6 +30,9 @@ import Model (
   ingredientName,
   milk,
  )
+import Sprite (SpriteAsset (..))
+
+import Model qualified as M
 
 import Data.Translation qualified as T
 
@@ -61,6 +65,12 @@ textLine row str =
 textLines :: [String] -> Picture
 textLines strs = Pictures $ zipWith textLine [0 ..] strs
 
+drawSprite :: GameData -> SpriteAsset -> (Float, Float) -> Float -> Picture
+drawSprite gameData asset (x, y) size =
+  Translate x y $ Scale s s $ sprite gameData asset
+  where
+    s = size / 512
+
 hud :: String -> GameData -> Picture
 hud phase gameData =
   Pictures
@@ -82,10 +92,97 @@ inventoryIcon (_food, count) =
     , Translate 18 (-6) $ Scale 0.12 0.12 $ Color white $ Text $ "x" ++ show count
     ]
 
+-- colors
+wallColor, woodColor, shadedWoodColor :: Color
+wallColor = makeColorI 205 205 205 255
+woodColor = makeColorI 150 110 70 255
+shadedWoodColor = makeColorI 110 72 40 255
+
+-- placeholder calendar
+calendar :: Picture
+calendar =
+  Pictures
+    [ box white (500, 200) (110, 130)
+    , box red (500, 253) (110, 24)
+    , box (greyN 0.85) (500, 190) (40, 40)
+    ]
+
+-- tools
+tools :: GameData -> Picture
+tools gameData = Pictures $ zipWith tool [0 ..] [(Mixer, 0), (Kneading, 0)]
+  where
+    tool :: Int -> (SpriteAsset, Float) -> Picture
+    tool i (asset, dy) = drawSprite gameData asset (x, tableTop - 20 + dy) 100
+      where
+        x = 150 + 110 * fromIntegral i
+
+-- kitchen table
+tableTop, tableHeight, tableBottom :: Float
+tableTop = -100
+tableHeight = 160
+tableBottom = tableTop - tableHeight
+
+-- shelf for ingredients
+shelf :: GameData -> Picture
+shelf gameData =
+  Pictures
+    $ [shelfBoard topY, shelfBoard bottomY]
+      ++ zipWith (ingredientIcon topY) [0 ..] top
+      ++ zipWith (ingredientIcon bottomY) [0 ..] bottom
+  where
+    topY = 195
+    bottomY = 60
+    (top, bottom) = splitAt perShelf (Map.toList (stockedIngredients gameData))
+
+    ingredientIcon :: Float -> Int -> (Ingredient, Double) -> Picture
+    ingredientIcon boardY i (ing, _amount) =
+      drawSprite gameData (ingredientSprite (ingredientKind ing)) (x, boardY + 51) 90
+      where
+        x = -500 + 70 * fromIntegral i
+
+shelfBoard :: Float -> Picture
+shelfBoard y =
+  Pictures
+    [ box woodColor (-360, y) (420, 12)
+    , box shadedWoodColor (-360, y - 8) (420, 4)
+    ]
+
+-- how many ingredients fit on shelf
+perShelf :: Int
+perShelf = 5
+
+-- mapping ingredients to sprites
+ingredientSprite :: M.IngredientKind -> SpriteAsset
+ingredientSprite M.Flour = Flour
+ingredientSprite M.Milk = Milk
+
+box :: Color -> (Float, Float) -> (Float, Float) -> Picture
+box c (x, y) (w, h) = Translate x y $ Color c $ rectangleSolid w h
+
+bakingScreen :: GameData -> Picture
+bakingScreen gameData =
+  Pictures
+    [ box wallColor (0, -20) (1280, 680)
+    , calendar
+    , shelf gameData
+    , box woodColor (0, tableTop - tableHeight / 2) (1280, tableHeight)
+    , box shadedWoodColor (0, tableBottom) (1280, 16)
+    , tools gameData
+    , drawSprite gameData Bowl (-60, tableTop + 60) 260
+    ]
+
 renderer :: GameState -> Picture
 renderer TitleScreen = Blank
-renderer (Bakery gameData) = gameScreen (gameData.translate T.UiBaking) gameData
-renderer (Market gameData) = Pictures [marketScreen gameData.translate, gameScreen (gameData.translate T.UiMarket) gameData]
+renderer (Bakery gameData) =
+  Pictures
+    [ bakingScreen gameData
+    , gameScreen (gameData.translate T.UiBaking) gameData
+    ]
+renderer (Market gameData) =
+  Pictures
+    [ marketScreen gameData.translate,
+    , gameScreen (gameData.translate T.UiMarket) gameData
+    ]
 renderer (Selling gameData) = gameScreen (gameData.translate T.UiSelling) gameData
 
 gameScreen :: String -> GameData -> Picture
@@ -95,7 +192,25 @@ gameScreen phase gameData =
     , if showDebug gameData
         then Translate (-630) 300 $ textLines $ debugLines phase gameData
         else Blank
+    , -- Offset from cursor tip
+      Translate (-40) (-50)
+        $ uncurry Translate (mousePosition gameData)
+        $ Scale 0.2 0.2
+        $ Color (greyN 0.2)
+        $ Text selectInfo
     ]
+  where
+    selectInfo =
+      intercalate ", "
+        $ map
+          ( \(i, a) ->
+              ingredientName (translate gameData) (ingredientKind i)
+                ++ " ("
+                ++ show a
+                ++ ")"
+          )
+        $ Map.toList
+        $ selectedIngredients gameData
 
 -- marketscreen listing the ingredients for sale
 marketScreen :: (T.StringId -> String) -> Picture
