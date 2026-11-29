@@ -11,7 +11,7 @@ import System.FilePath ((<.>), (</>))
 import Paths_baking_bad
 
 data SpriteAsset
-  = Asbest
+  = Asbestos
   | Baguette
   | Banana
   | Bowl
