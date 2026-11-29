@@ -112,16 +112,30 @@ tableBottom = tableTop - tableHeight
 shelf :: GameData -> Picture
 shelf gameData =
   Pictures
-    $ [ box woodColor (-360, 195) (420, 12)
-      , box shadedWoodColor (-360, 187) (420, 4)
-      ]
-      ++ zipWith ingredientIcon [0 ..] (Map.toList (stockedIngredients gameData))
+    $ [shelfBoard topY, shelfBoard bottomY]
+      ++ zipWith (ingredientIcon topY) [0 ..] top
+      ++ zipWith (ingredientIcon bottomY) [0 ..] bottom
   where
-    ingredientIcon :: Int -> (Ingredient, Double) -> Picture
-    ingredientIcon i (ing, _amount) =
-      drawSprite gameData (ingredientSprite (ingredientKind ing)) (x, 246) 90
+    topY = 195
+    bottomY = 60
+    (top, bottom) = splitAt perShelf (Map.toList (stockedIngredients gameData))
+
+    ingredientIcon :: Float -> Int -> (Ingredient, Double) -> Picture
+    ingredientIcon boardY i (ing, _amount) =
+      drawSprite gameData (ingredientSprite (ingredientKind ing)) (x, boardY + 51) 90
       where
         x = -500 + 70 * fromIntegral i
+
+shelfBoard :: Float -> Picture
+shelfBoard y =
+  Pictures
+    [ box woodColor (-360, y) (420, 12)
+    , box shadedWoodColor (-360, y - 8) (420, 4)
+    ]
+
+-- how many ingredients fit on shelf
+perShelf :: Int
+perShelf = 5
 
 -- mapping ingredients to sprites
 ingredientSprite :: M.IngredientKind -> SpriteAsset
