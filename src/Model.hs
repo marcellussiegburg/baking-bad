@@ -45,7 +45,7 @@ initialGameState sprite playSound =
   Bakery
     $ GameData
       { funds = 20
-      , inventory = [(cake, 2), (burnedMess, 1)]
+      , inventory = []
       , translate = german
       , playSound = playSound
       , sprite = sprite

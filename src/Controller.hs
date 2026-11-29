@@ -31,11 +31,12 @@ import Model (
   GameState (..),
   GoodsField (..),
   Ingredient (..),
-  IngredientKind (..),
   addIngredient,
+  bake,
   emptyDough,
   flour,
   milk,
+  useWhisk,
  )
 
 inputHandler :: Event -> GameState -> GameState
@@ -54,6 +55,10 @@ inputHandler (EventKey (SpecialKey KeyF5) Down _ _) state =
 inputHandler (EventKey (Char 's') _ _ _) (Selling state) = Selling $ case keys (inventory state) of
   (food : _) -> sell state food
   [] -> state
+inputHandler (EventKey (Char 'b') _ _ _) (Bakery state) =
+  Bakery $ bakeSomething state
+inputHandler (EventKey (Char 'w') _ _ _) (Bakery state) =
+  Bakery $ state {currentDough = useWhisk 0.5 state.currentDough}
 -- dummies
 inputHandler (EventKey (Char 'z') _ _ _) (Market state) =
   Market $ buyIngredient state undefined undefined
@@ -167,6 +172,13 @@ addSelectionToDough state@GameData {..} =
           currentDough
           selectedIngredients
     , selectedIngredients = []
+    }
+
+bakeSomething :: GameData -> GameData
+bakeSomething state@GameData {..} =
+  state
+    { currentDough = emptyDough
+    , inventory = Map.insertWith (+) (bake currentDough) 1 inventory
     }
 
 clearSelection :: GameData -> GameData
