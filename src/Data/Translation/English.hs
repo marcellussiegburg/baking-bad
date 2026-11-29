@@ -10,3 +10,7 @@ english = \case
   Charred -> "charred"
   Flour -> "flour"
   Milk -> "milk"
+  UiBaking -> "Baking"
+  UiMarket -> "Market"
+  UiMarketplace -> "Marketplace"
+  UiSelling -> "Selling"

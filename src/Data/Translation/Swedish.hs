@@ -10,3 +10,7 @@ swedish = \case
   Charred -> "svartbränd"
   Flour -> "Mjöl"
   Milk -> "Mjölk"
+  UiBaking -> error "UiBaking is not defined for language swedish."
+  UiMarket -> error "UiMarket is not defined for language swedish."
+  UiMarketplace -> error "UiMarketplace is not defined for language swedish."
+  UiSelling -> error "UiSelling is not defined for language swedish."
