@@ -39,10 +39,10 @@ import Sprite qualified as Sprite
 
 initialGameState :: (SpriteAsset -> Picture) -> (SoundAsset -> IO ()) -> GameState
 initialGameState sprite playSound =
-  Market
+  Selling
     $ GameData
       { funds = 20
-      , inventory = []
+      , inventory = [(cake, 2), (burnedMess, 1)] --Temporary / Debug!!!
       , playSound = playSound
       , sprite = sprite
       , stockedIngredients = []
