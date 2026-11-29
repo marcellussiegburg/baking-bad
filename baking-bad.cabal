@@ -49,6 +49,7 @@ library
       Sound
       Sprite
       View
+      Layout
   other-modules:
       Data.Translation
       Data.Translation.English
