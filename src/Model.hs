@@ -42,7 +42,7 @@ initialGameState sprite playSound =
   Selling
     $ GameData
       { funds = 20
-      , inventory = [(cake, 2), (burnedMess, 1)] --Temporary / Debug!!!
+      , inventory = [(cake, 2), (burnedMess, 1)] -- Temporary / Debug!!!
       , playSound = playSound
       , sprite = sprite
       , stockedIngredients = []
