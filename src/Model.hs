@@ -35,10 +35,11 @@ import Sound (SoundAsset)
 import Sprite (SpriteAsset)
 
 import Data.Translation qualified as T
+import Sprite qualified as Sprite
 
 initialGameState :: (SpriteAsset -> Picture) -> (SoundAsset -> IO ()) -> GameState
 initialGameState sprite playSound =
-  Bakery
+  Market
     $ GameData
       { funds = 20
       , inventory = []
@@ -117,7 +118,7 @@ foodName translate = \case
   Charred -> translate T.Charred
 
 data GoodsField = GoodsField
-  { asset :: FilePath
+  { asset :: SpriteAsset
   , price :: Double
   }
   deriving (Eq, Ord, Show)
@@ -157,7 +158,7 @@ flour =
   Ingredient
     { goodsField =
         GoodsField
-          { asset = ""
+          { asset = Sprite.Flour
           , price = 1
           }
     , ingredientKind = Flour
@@ -169,7 +170,7 @@ milk =
   Ingredient
     { goodsField =
         GoodsField
-          { asset = ""
+          { asset = Sprite.Milk
           , price = 2
           }
     , ingredientKind = Milk
@@ -181,7 +182,7 @@ cake =
   Food
     { goodsField =
         GoodsField
-          { asset = ""
+          { asset = Sprite.Cake
           , price = 10
           }
     , foodKind = Cake
@@ -193,7 +194,7 @@ burnedMess =
   Food
     { goodsField =
         GoodsField
-          { asset = ""
+          { asset = Sprite.Burned
           , price = 0
           }
     , foodKind = Charred

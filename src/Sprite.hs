@@ -37,6 +37,7 @@ data SpriteAsset
   | Water
   | Working
   | Yeast
+  deriving (Eq, Ord, Show)
 
 initialiseSprites :: IO (SpriteAsset -> Picture)
 initialiseSprites = do
@@ -49,7 +50,11 @@ initialiseSprites = do
         try (loadBMP path) >>= \case
           Left (_ :: SomeException) -> error $ "Sprite " ++ path ++ " does not exist"
           Right x -> pure x
+<<<<<<< HEAD
   asbestos <- picFrom "asbestos"
+=======
+  asbest <- picFrom "asbestos"
+>>>>>>> selling_screen
   baguette <- picFrom "baguette"
   banana <- picFrom "banana"
   bowl <- picFrom "bowl"
