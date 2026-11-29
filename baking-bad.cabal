@@ -1,6 +1,6 @@
 cabal-version: 1.12
 
--- This file has been generated from package.yaml by hpack version 0.39.1.
+-- This file has been generated from package.yaml by hpack version 0.39.6.
 --
 -- see: https://github.com/sol/hpack
 
@@ -15,6 +15,7 @@ license-file:   LICENSE
 build-type:     Simple
 data-files:
     sfx/bounce.wav
+    gfx/sprites/baguette.bmp
 
 library
   exposed-modules:
