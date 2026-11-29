@@ -17,7 +17,6 @@ module Model (
   cake,
   flour,
   milk,
-
   Dough (..),
   emptyDough,
   addIngredient,
@@ -29,7 +28,8 @@ module Model (
 ) where
 
 import Data.Map (Map)
-import qualified Data.Map as Map
+
+import Data.Map qualified as Map
 
 initialGameState :: GameState
 initialGameState =
@@ -74,18 +74,18 @@ addIngredient ing amount dough =
     { doughIngredients = Map.insertWith (+) ing amount (doughIngredients dough)
     , doughStats = Map.unionWith (+) (doughStats dough) scaledStats
     }
-    where
-      scaledStats = Map.map (* amount) (ingredientStats ing)
+  where
+    scaledStats = Map.map (* amount) (ingredientStats ing)
 
 useWhisk :: Double -> Dough -> Dough
 useWhisk minutes dough =
-  dough { doughStats = Map.insertWith (+) Aeration aerationGain (doughStats dough) }
+  dough {doughStats = Map.insertWith (+) Aeration aerationGain (doughStats dough)}
   where
     isBlocked = Map.member flour (doughIngredients dough)
     aerationGain = if isBlocked then 0 else min 1 (minutes * 0.2)
 
 bake :: Dough -> Food
-bake dough = classification { stats = doughStats dough }
+bake dough = classification {stats = doughStats dough}
   where
     classification = if aeration > 0.5 then cake else burnedMess
     aeration = Map.findWithDefault 0 Aeration (doughStats dough)

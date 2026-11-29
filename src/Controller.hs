@@ -4,7 +4,7 @@
 
 module Controller (inputHandler, iterator) where
 
-import Data.Map (delete, insert, keys, foldrWithKey, update, (!?))
+import Data.Map (delete, foldrWithKey, insert, keys, update, (!?))
 import Graphics.Gloss.Interface.IO.Game (Event (..), Key (..), KeyState (..), SpecialKey (..))
 
 import Model (Food (..), GameData (..), GameState (..), GoodsField (..), Ingredient, addIngredient)
@@ -79,6 +79,10 @@ selectIngredient state@GameData {..} ingredient amount = case stockedIngredients
 addSelectionToDough :: GameData -> GameData
 addSelectionToDough state@GameData {..} =
   state
-    { currentDough = foldrWithKey (\ingredient amount dough -> addIngredient ingredient amount dough) currentDough selectedIngredients
+    { currentDough =
+        foldrWithKey
+          (\ingredient amount dough -> addIngredient ingredient amount dough)
+          currentDough
+          selectedIngredients
     , selectedIngredients = []
     }
