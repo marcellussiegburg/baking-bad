@@ -15,7 +15,32 @@ license-file:   LICENSE
 build-type:     Simple
 data-files:
     sfx/bounce.wav
+    gfx/sprites/asbestos.bmp
     gfx/sprites/baguette.bmp
+    gfx/sprites/banana.bmp
+    gfx/sprites/bowl.bmp
+    gfx/sprites/bread.bmp
+    gfx/sprites/burned.bmp
+    gfx/sprites/butter.bmp
+    gfx/sprites/cake.bmp
+    gfx/sprites/candle.bmp
+    gfx/sprites/chocolate.bmp
+    gfx/sprites/coffee.bmp
+    gfx/sprites/cookie.bmp
+    gfx/sprites/cupcake.bmp
+    gfx/sprites/egg.bmp
+    gfx/sprites/flour.bmp
+    gfx/sprites/heat.bmp
+    gfx/sprites/milk.bmp
+    gfx/sprites/mix.bmp
+    gfx/sprites/mixer.bmp
+    gfx/sprites/oil.bmp
+    gfx/sprites/roller.bmp
+    gfx/sprites/sprinkles.bmp
+    gfx/sprites/suggar.bmp
+    gfx/sprites/water.bmp
+    gfx/sprites/working.bmp
+    gfx/sprites/yeast.bmp
 
 library
   exposed-modules:

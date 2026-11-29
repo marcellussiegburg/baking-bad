@@ -34,6 +34,8 @@ import Model (
 inputHandler :: Event -> GameState -> GameState
 inputHandler (EventKey (SpecialKey KeyF1) Down _ _) state =
   modifyGameData (\d -> d {showDebug = not $ showDebug d}) state
+inputHandler (EventMotion mousePos) (Bakery state) =
+  Bakery $ state {mousePosition = mousePos}
 inputHandler (EventKey (SpecialKey KeyF2) Down _ _) state =
   switchState (const TitleScreen) state
 inputHandler (EventKey (SpecialKey KeyF3) Down _ _) state =
