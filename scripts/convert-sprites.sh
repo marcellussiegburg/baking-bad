@@ -1,3 +1,5 @@
+#!/bin/sh
+
 # Rasterise the SVG sprites into 32-bit RGBA bitmaps that Gloss can load.
 
 set -eu
