@@ -34,10 +34,11 @@ import Data.Map qualified as Map
 
 import Sound (SoundAsset)
 import Sprite (SpriteAsset)
+import Sprite qualified as Sprite
 
 initialGameState :: (SpriteAsset -> Picture) -> (SoundAsset -> IO ()) -> GameState
 initialGameState sprite playSound =
-  Bakery
+  Market
     $ GameData
       { funds = 20
       , inventory = []
@@ -104,7 +105,7 @@ data Food = Food
   deriving (Eq, Ord, Show)
 
 data GoodsField = GoodsField
-  { asset :: FilePath
+  { asset :: SpriteAsset
   , price :: Double
   }
   deriving (Eq, Ord, Show)
@@ -148,7 +149,7 @@ flour =
   Ingredient
     { goodsField =
         GoodsField
-          { asset = ""
+          { asset = Sprite.Flour
           , price = 1
           }
     , ingredientKind = Flour
@@ -160,7 +161,7 @@ milk =
   Ingredient
     { goodsField =
         GoodsField
-          { asset = ""
+          { asset = Sprite.Milk
           , price = 2
           }
     , ingredientKind = Milk
@@ -172,7 +173,7 @@ cake =
   Food
     { goodsField =
         GoodsField
-          { asset = ""
+          { asset = Sprite.Cake
           , price = 10
           }
     , foodKind = Cake
@@ -184,7 +185,7 @@ burnedMess =
   Food
     { goodsField =
         GoodsField
-          { asset = ""
+          { asset = Sprite.Burned
           , price = 0
           }
     , foodKind = Charred
