@@ -10,3 +10,6 @@ german = \case
   Charred -> "verbrannt"
   Flour -> "Mehl"
   Milk -> "Milch"
+  UiSelling -> "Verkaufen"
+  UiBaking -> "Backen"
+  UiMarket -> "Markt"

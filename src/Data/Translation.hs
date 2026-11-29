@@ -5,3 +5,6 @@ data StringId
   | Charred
   | Flour
   | Milk
+  | UiBaking
+  | UiMarket
+  | UiSelling

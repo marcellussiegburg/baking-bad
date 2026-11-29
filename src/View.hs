@@ -18,7 +18,6 @@ import Graphics.Gloss (
 
 import Data.Map qualified as Map
 
-import Data.Translation (StringId)
 import Model (
   Food (foodKind),
   GameData (..),
@@ -30,6 +29,8 @@ import Model (
   ingredientName,
   milk,
  )
+
+import Data.Translation qualified as T
 
 -- Graphics
 windowWidth :: Int
@@ -83,9 +84,9 @@ inventoryIcon (_food, count) =
 
 renderer :: GameState -> Picture
 renderer TitleScreen = Blank
-renderer (Bakery gameData) = gameScreen "Baking" gameData
-renderer (Market gameData) = Pictures [marketScreen gameData.translate, gameScreen "Market" gameData]
-renderer (Selling gameData) = gameScreen "Selling" gameData
+renderer (Bakery gameData) = gameScreen (gameData.translate T.UiBaking) gameData
+renderer (Market gameData) = Pictures [marketScreen gameData.translate, gameScreen (gameData.translate T.UiMarket) gameData]
+renderer (Selling gameData) = gameScreen (gameData.translate T.UiSelling) gameData
 
 gameScreen :: String -> GameData -> Picture
 gameScreen phase gameData =
@@ -97,7 +98,7 @@ gameScreen phase gameData =
     ]
 
 -- marketscreen listing the ingredients for sale
-marketScreen :: (StringId -> String) -> Picture
+marketScreen :: (T.StringId -> String) -> Picture
 marketScreen translate =
   Pictures
     $ [ Translate 0 (-20) $ Color (greyN 0.2) $ rectangleSolid 700 560
@@ -110,7 +111,7 @@ marketScreen translate =
 marketIngredients :: [Ingredient]
 marketIngredients = [flour, milk]
 
-marketRow :: (StringId -> String) -> Int -> Ingredient -> Picture
+marketRow :: (T.StringId -> String) -> Int -> Ingredient -> Picture
 marketRow translate i ingredient =
   Pictures
     [ Translate (-290) y $ Color orange $ rectangleSolid 40 40
