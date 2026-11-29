@@ -35,7 +35,7 @@ import Data.Map qualified as Map
 import Sound (SoundAsset)
 import Sprite (SpriteAsset)
 
-import Sprite qualified as Sprite
+import Sprite qualified
 
 initialGameState :: (SpriteAsset -> Picture) -> (SoundAsset -> IO ()) -> GameState
 initialGameState sprite playSound =
