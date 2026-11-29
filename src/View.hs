@@ -32,9 +32,8 @@ import Model (
  )
 import Sprite (SpriteAsset (..))
 
-import Model qualified as M
-
 import Data.Translation qualified as T
+import Model qualified as M
 
 -- Graphics
 windowWidth :: Int
