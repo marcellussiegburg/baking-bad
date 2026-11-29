@@ -31,11 +31,14 @@ import Graphics.Gloss.Data.Picture (Picture)
 
 import Data.Map qualified as Map
 
-import Data.Translation.English
+-- import Data.Translation.English
+import Data.Translation.German
+-- import Data.Translation.Swedish
 import Sound (SoundAsset)
 import Sprite (SpriteAsset)
 
 import Data.Translation qualified as T
+import Sprite qualified
 
 initialGameState :: (SpriteAsset -> Picture) -> (SoundAsset -> IO ()) -> GameState
 initialGameState sprite playSound =
@@ -43,7 +46,7 @@ initialGameState sprite playSound =
     $ GameData
       { funds = 20
       , inventory = []
-      , translate = english
+      , translate = german
       , playSound = playSound
       , sprite = sprite
       , stockedIngredients = [(flour, 500), (milk, 1000)]
@@ -118,7 +121,7 @@ foodName translate = \case
   Charred -> translate T.Charred
 
 data GoodsField = GoodsField
-  { asset :: FilePath
+  { asset :: SpriteAsset
   , price :: Double
   }
   deriving (Eq, Ord, Show)
@@ -158,7 +161,7 @@ flour =
   Ingredient
     { goodsField =
         GoodsField
-          { asset = ""
+          { asset = Sprite.Flour
           , price = 1
           }
     , ingredientKind = Flour
@@ -170,7 +173,7 @@ milk =
   Ingredient
     { goodsField =
         GoodsField
-          { asset = ""
+          { asset = Sprite.Milk
           , price = 2
           }
     , ingredientKind = Milk
@@ -182,7 +185,7 @@ cake =
   Food
     { goodsField =
         GoodsField
-          { asset = ""
+          { asset = Sprite.Cake
           , price = 10
           }
     , foodKind = Cake
@@ -194,7 +197,7 @@ burnedMess =
   Food
     { goodsField =
         GoodsField
-          { asset = ""
+          { asset = Sprite.Burned
           , price = 0
           }
     , foodKind = Charred
