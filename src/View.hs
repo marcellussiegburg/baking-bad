@@ -16,6 +16,7 @@ import Graphics.Gloss (
   red,
   white,
  )
+import Layout
 
 import Data.Map qualified as Map
 
@@ -101,10 +102,13 @@ shadedWoodColor = makeColorI 110 72 40 255
 calendar :: Picture
 calendar =
   Pictures
-    [ box white (500, 200) (110, 130)
-    , box red (500, 253) (110, 24)
-    , box (greyN 0.85) (500, 190) (40, 40)
+    [ box white (x, y) (w, h)
+    , box red (x, y + h / 2 - 12) (w, 24)
+    , box (greyN 0.85) (x, y - 10) (40, 40)
     ]
+  where
+    (x, y) = areaCenter calendarArea
+    (w, h) = areaSize calendarArea
 
 -- tools
 tools :: GameData -> Picture

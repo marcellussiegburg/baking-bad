@@ -40,3 +40,4 @@ library:
     - Sound
     - Sprite
     - View
+    - Layout
