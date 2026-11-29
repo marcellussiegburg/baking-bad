@@ -26,6 +26,7 @@ import Data.Map qualified as Map
 
 import Layout (calendarArea, isInside, marketCloseArea, shelfAreas)
 import Model (
+  Dough (..),
   Food (..),
   GameData (..),
   GameState (..),
@@ -58,7 +59,7 @@ inputHandler (EventKey (Char 's') _ _ _) (Selling state) = Selling $ case keys (
 inputHandler (EventKey (Char 'b') _ _ _) (Bakery state) =
   Bakery $ bakeSomething state
 inputHandler (EventKey (Char 'w') _ _ _) (Bakery state) =
-  Bakery $ state {currentDough = useWhisk 0.5 state.currentDough}
+  Bakery $ whiskDough state
 -- dummies
 inputHandler (EventKey (Char 'z') _ _ _) (Market state) =
   Market $ buyIngredient state undefined undefined
@@ -175,11 +176,17 @@ addSelectionToDough state@GameData {..} =
     }
 
 bakeSomething :: GameData -> GameData
-bakeSomething state@GameData {..} =
-  state
-    { currentDough = emptyDough
-    , inventory = Map.insertWith (+) (bake currentDough) 1 inventory
-    }
+bakeSomething state@GameData {..}
+  | Dough ingredients _ <- currentDough, null ingredients = state
+  | otherwise =
+      state
+        { currentDough = emptyDough
+        , inventory = Map.insertWith (+) (bake currentDough) 1 inventory
+        }
+
+whiskDough :: GameData -> GameData
+whiskDough state@GameData {} =
+  state {currentDough = useWhisk 0.5 state.currentDough}
 
 clearSelection :: GameData -> GameData
 clearSelection state@GameData {..} =
