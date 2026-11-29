@@ -99,8 +99,9 @@
         preprocessedSource = pkgs.runCommand "baking-bad-source" { } ''
           cp -a ${./.} $out
           chmod -R u+w $out
-          mkdir -p $out/gfx/bitmap
-          cp ${bitmaps}/*.bmp $out/gfx/bitmap/
+          mkdir -p $out/gfx/sprites
+          cp ${bitmaps}/*.bmp $out/gfx/sprites/
+          rm $out/baking-bad.cabal
         '';
       in
       {

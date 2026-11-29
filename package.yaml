@@ -12,7 +12,7 @@ extra-source-files: []
 build-tools: []
 data-files:
   - sfx/*.wav
-  - gfx/bitmap/*.bmp
+  - gfx/sprites/*.bmp
 ghc-options:
   - -Wall
   - -Wincomplete-uni-patterns
