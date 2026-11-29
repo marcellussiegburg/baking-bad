@@ -11,7 +11,7 @@ import System.FilePath ((<.>), (</>))
 import Paths_baking_bad
 
 data SpriteAsset
-  = Asbest
+  = Asbestos
   | Baguette
   | Banana
   | Bowl
@@ -78,7 +78,7 @@ initialiseSprites = do
   working <- picFrom "working"
   yeast <- picFrom "yeast"
   pure $ \case
-    Asbest -> asbestos
+    Asbestos -> asbestos
     Baguette -> baguette
     Banana -> banana
     Bowl -> bowl

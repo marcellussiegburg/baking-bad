@@ -34,6 +34,8 @@ import Model (
 inputHandler :: Event -> GameState -> GameState
 inputHandler (EventKey (SpecialKey KeyF1) Down _ _) state =
   modifyGameData (\d -> d {showDebug = not $ showDebug d}) state
+inputHandler (EventMotion mousePos) (Bakery state) =
+  Bakery $ state {mousePosition = mousePos}
 inputHandler (EventKey (Char 's') _ _ _) (Selling state) = Selling $ case keys (inventory state) of
   (food : _) -> sell state food
   [] -> state
