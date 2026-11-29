@@ -84,7 +84,11 @@ inventoryIcon (_food, count) =
 renderer :: GameState -> Picture
 renderer TitleScreen = Blank
 renderer (Bakery gameData) = gameScreen "Baking" gameData
-renderer (Market gameData) = Pictures [marketScreen gameData.translate, gameScreen "Market" gameData]
+renderer (Market gameData) =
+  Pictures
+    [ marketScreen gameData.translate
+    , gameScreen "Market" gameData
+    ]
 renderer (Selling gameData) = gameScreen "Selling" gameData
 
 gameScreen :: String -> GameData -> Picture
