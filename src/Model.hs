@@ -47,6 +47,7 @@ initialGameState sprite playSound =
       , selectedIngredients = []
       , currentDough = emptyDough
       , frameCounter = 0
+      , mousePosition = (0,0)
       , showDebug = False
       }
 
@@ -124,6 +125,7 @@ data GameData = GameData
   , selectedIngredients :: Map Ingredient Double
   , currentDough :: Dough
   , frameCounter :: Int
+  , mousePosition :: (Float,Float)
   , showDebug :: Bool
   }
 
